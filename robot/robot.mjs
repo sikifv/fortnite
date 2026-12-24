@@ -1,6 +1,6 @@
 // Le robot : tourne tout seul sur GitHub, toutes les heures. Il cherche les cups finies, lit les games et met le site à jour.
 import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os'; import { spawnSync } from 'node:child_process'; import { fileURLToPath } from 'node:url';
-import { calendrier, classements, nosCups, changements, changeCartes, page } from './collecte.mjs'; import { powerRankings, europe, rangs, warLegend, noble } from './autour.mjs'; import { assemble } from './assemble.mjs'; import { deverrouille, publie, verrouille } from './coffre.mjs';
+import { calendrier, classements, nosCups, changements, changeCartes, page } from './collecte.mjs'; import { powerRankings, europe, rangs, warLegend, noble } from './autour.mjs'; import { annonces } from './discord.mjs'; import { assemble } from './assemble.mjs'; import { deverrouille, publie, verrouille } from './coffre.mjs';
 const ICI = path.dirname(fileURLToPath(import.meta.url)), E = process.env, OSI = E.OSIRION || 'https://fnapi.osirion.gg', SRV = E.SERVEUR || 'https://prod.api-fortnite.com', CLE = (E.CLE_API_FORTNITE || '').trim(), now = E.MAINTENANT ? Date.parse(E.MAINTENANT) : Date.now(), MAX = 7, vite = E.VITE ? 0 : 1;
 const f = n => path.join(ICI, 'etat', n + '.json'), lit = (n, d = {}) => { try { return JSON.parse(fs.readFileSync(f(n), 'utf8')); } catch { return d; } }, ecrit = (n, o) => { fs.writeFileSync(f(n) + '.tmp', JSON.stringify(o)); fs.renameSync(f(n) + '.tmp', f(n)); };
 const dit = t => console.log(t), attends = ms => new Promise(r => setTimeout(r, ms * vite)), res = id => path.join(ICI, 'resultats', id + '.json.gz');
@@ -11,7 +11,8 @@ const S = { seuils: lit('seuils'), cups: lit('cups'), mes: lit('nos-cups'), abse
 const J = async u => { for (let i = 0; ; i++) { const r = await fetch(OSI + u, { signal: AbortSignal.timeout(40000) }).catch(e => ({ ok: false, status: 0, m: e.message })); if (r.ok) return r.json(); if (i >= 2 || (r.status && r.status !== 429 && r.status < 500)) throw new Error(`réponse ${r.status || r.m}`); await attends(20000 * (i + 1)); } };
 const garde = () => { ecrit('seuils', S.seuils); ecrit('cups', S.cups); ecrit('nos-cups', S.mes); };
 
-const RAPIDE = E.GITHUB_EVENT_NAME === 'push' && fs.existsSync(f('vie')); // la liste des membres ou l'appli vient de changer : on remet le site en ligne tout de suite, le reste attend l'heure suivante
+const POUSSE = E.GITHUB_EVENT_NAME === 'push' && fs.existsSync(f('vie')), LEGER = !!E.CRON && E.CRON !== '23 * * * *' && fs.existsSync(f('vie')), RAPIDE = POUSSE || LEGER; // entre deux tours complets, un tour léger tous les quarts d'heure ne relit que les horaires de scrim et War Legend
+ // la liste des membres ou l'appli vient de changer : on remet le site en ligne tout de suite, le reste attend l'heure suivante
 if (RAPIDE) dit('Remise en ligne rapide.'); else try {
   const TT = (await J('/v1/tournaments?region=EU')).tournaments || []; if (!TT.length) throw new Error('aucun tournoi renvoyé');
   const cal = calendrier(TT, now), premier = !fs.existsSync(f('vie')), N = premier ? [] : changements(S.cal, cal, now); // premier passage : rien à comparer
@@ -20,9 +21,10 @@ if (RAPIDE) dit('Remise en ligne rapide.'); else try {
 } catch (e) { dit(`Classements injoignables : ${e.message}`); if (now - S.vie.ok > 48 * 36e5) { probleme = 'classements'; code = 1; } }
 
 // le reste ne doit jamais bloquer les cups : si un site ne répond pas, on garde ce qu'on avait
-if (!RAPIDE) { const essaie = async (nom, k, f) => { try { S[k] = await f(); ecrit({ pr: 'pr', eu: 'europe', eq: 'equipe', ag: 'agenda' }[k], S[k]); } catch (e) { dit(`${nom} pas à jour : ${e.message}`); } };
-  await essaie('Rangs', 'eq', () => rangs({ J, attends, joueurs, eq: S.eq })); await essaie('War Legend', 'ag', async () => ({ ...S.ag, ...await warLegend({ ag: S.ag, now, dit }) })); await essaie('Noble', 'ag', async () => ({ ...S.ag, ...await noble({ now, attends }) }));
-  await essaie('Power Rankings', 'pr', () => powerRankings({ J, attends, now, pr: S.pr, dit })); if (S.pr.r?.length) await essaie('Joueurs EU', 'eu', async () => europe({ J, attends, TT: (await J('/v1/tournaments?region=EU')).tournaments || [], eu: S.eu, pr: S.pr, dit, page, now })); }
+if (!POUSSE) { const essaie = async (nom, k, f) => { try { S[k] = await f(); ecrit({ pr: 'pr', eu: 'europe', eq: 'equipe', ag: 'agenda' }[k], S[k]); } catch (e) { dit(`${nom} pas à jour : ${e.message}`); } };
+  if (!LEGER) await essaie('Rangs', 'eq', () => rangs({ J, attends, joueurs, eq: S.eq })); await essaie('War Legend', 'ag', async () => ({ ...S.ag, ...await warLegend({ ag: S.ag, now, dit }) })); await essaie('Noble', 'ag', async () => ({ ...S.ag, ...await noble({ now, attends }) }));
+  const jeton = (E.JETON_DISCORD || '').trim(); if (jeton) await essaie('Discord', 'ag', async () => ({ ...S.ag, dc: await annonces({ jeton, attends, now, dit }), dcLu: new Date(now).toISOString() })); else dit('Pas de jeton Discord : les horaires annoncés ne sont pas lus.');
+  if (!LEGER) await essaie('Power Rankings', 'pr', () => powerRankings({ J, attends, now, pr: S.pr, dit })); if (!LEGER && S.pr.r?.length) await essaie('Joueurs EU', 'eu', async () => europe({ J, attends, TT: (await J('/v1/tournaments?region=EU')).tournaments || [], eu: S.eu, pr: S.pr, dit, page, now })); }
 
 // curl télécharge le replay ; la clé passe par l'entrée standard et n'est jamais envoyée à un autre site en cas de redirection
 function telecharge(u, sortie, cle = CLE, n = 0) {
@@ -50,6 +52,6 @@ else for (const g of aFaire()) {
 ecrit('credits', S.credits); ecrit('absents', S.absents); S.vie.p = probleme; ecrit('vie', S.vie);
 const reste = aFaire().length, r = await assemble({ base: BASE, etat: S, joueurs, now, reste, quota, probleme }); dit(`Site à jour : ${r.finales} finales, ${r.nos} de nos cups, ${reste} games encore à lire.`);
 await publie(BASE, COFFRE); await verrouille(BASE, COFFRE);
-if (E.GITHUB_OUTPUT) fs.appendFileSync(E.GITHUB_OUTPUT, `garde=${r.garde || COFFRE?.premier ? 1 : 0}\n`);
+if (E.GITHUB_OUTPUT) fs.appendFileSync(E.GITHUB_OUTPUT, `garde=${r.garde && !LEGER || COFFRE?.premier ? 1 : 0}\n`);
 if (E.GITHUB_STEP_SUMMARY) fs.appendFileSync(E.GITHUB_STEP_SUMMARY, `Finales : ${r.finales}. Nos cups : ${r.nos}. Games à lire : ${reste}.${probleme ? ` Problème : ${probleme}.` : ''}\n`);
 process.exit(code);

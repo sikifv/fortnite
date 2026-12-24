@@ -3,6 +3,7 @@ name: Robot
 on:
   schedule:
     - cron: '23 * * * *'
+    - cron: '8,38,53 * * * *'
   workflow_dispatch:
   push:
     branches: [main]
@@ -33,6 +34,8 @@ jobs:
         env:
           CLE_API_FORTNITE: ${{ secrets.CLE_API_FORTNITE }}
           CODE_CHEF: ${{ secrets.CODE_CHEF }}
+          JETON_DISCORD: ${{ secrets.JETON_DISCORD }}
+          CRON: ${{ github.event.schedule }}
       - name: Garder les résultats
         if: steps.bot.outputs.garde == '1'
         run: |

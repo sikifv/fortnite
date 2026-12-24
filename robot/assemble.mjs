@@ -17,6 +17,8 @@ export async function assemble({ base, etat, joueurs, now, reste, quota, problem
   // nos cups, avec le cumul des games lues
   const nos = Object.entries(etat.mes).filter(([, c]) => c.h).map(([id, c]) => { const ids = c.j.map(j => court(j[0])), Q = {}, vu = new Set(); let g = 0; for (const h of c.h) { const s = J[h[0]]?.s?.filter(x => ids.includes(court(x.c))); if (!s?.length) continue; g++; for (const x of s) { const q = Q[court(x.c)] ??= { n: x.n, s: {} }; for (const z in x.s) q.s[z] = (q.s[z] || 0) + x.s[z]; } }
     return { id, ...c, h: c.h.map(h => h.slice(0, 5)), stats: g ? { g, j: ids.map(i => Q[i]).filter(Boolean) } : null }; }).sort((a, b) => b.debut.localeCompare(a.debut));
+  if (etat.pr?.r?.length) { const EU = new Set(etat.eu?.ids || []); ecrit('pr.json', { date: etat.pr.date, r: etat.pr.r.map(q => [...q, EU.has(q[0]) ? 1 : 0]), eu: EU.size }); }
+  if (etat.ag?.wlLu || etat.ag?.scLu) fs.writeFileSync(path.join(D, 'agenda.json'), JSON.stringify({ ...etat.ag, equipe: etat.eq || {} })); // change à chaque passage : ne compte pas comme une nouveauté à archiver
   ecrit('nos-cups.json', nos); ecrit('tournois.json', { venir: etat.cal, passes: etat.seuils });
   const ix = { finales: F, cartes, joueurs: joueurs.map(j => j.nom), reste, quota: !!quota, probleme: probleme || null, inconnues: [...inconnues], nouv: etat.nouv || [] }, vieux = json(path.join(D, 'index.json'), {}), { maj: _m, vu: _v, garde: _g, ...av } = vieux, change = JSON.stringify(av) !== JSON.stringify(ix) || ecrits > 0;
   // l'heure de vérification part à chaque passage ; on n'archive que s'il y a du nouveau, ou une fois par jour

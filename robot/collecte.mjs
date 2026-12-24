@@ -5,7 +5,7 @@ export const exclue = id => /Mobile|Ranked|LAN|TestCup/i.test(id), zb = id => /Z
 const lieu = w => (w.scoreLocations || []).find(s => s.isMain) || (w.scoreLocations || [])[0];
 // combien de teams passent au tour suivant (null si la cup ne qualifie pour rien)
 export function qualifies(w) { let m = 0; for (const p of lieu(w)?.payoutTables || []) for (const r of p.ranks || []) if (p.scoringType === 'rank' && (r.payouts || []).some(x => x.rewardType === 'token' && /^S\d+_/.test(x.value || '') && x.value !== w.eventWindowId)) m = Math.max(m, r.threshold || 0); return m || null; }
-const page = (w, p) => { const s = lieu(w); return `/v1/tournaments/leaderboard?leaderboardEventId=${encodeURIComponent(s.leaderboardEventId)}&leaderboardEventWindowId=${encodeURIComponent(s.leaderboardEventWindowId)}&page=${p}`; };
+export const page = (w, p) => { const s = lieu(w); return `/v1/tournaments/leaderboard?leaderboardEventId=${encodeURIComponent(s.leaderboardEventId)}&leaderboardEventWindowId=${encodeURIComponent(s.leaderboardEventWindowId)}&page=${p}`; };
 const titre = t => { const [a, b] = [t.displayData?.titleLine1, t.displayData?.titleLine2].map(x => (x || '').trim()); return (/^fortnite$/i.test(a) && b ? b : a) || t.eventId; }, st = (g, k) => g.trackedStats?.[k] || 0, sid = /^[0-9a-f]{32}$/i;
 
 export function calendrier(TT, now) {

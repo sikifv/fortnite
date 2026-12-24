@@ -64,6 +64,13 @@ jobs:
       - uses: actions/deploy-pages@v4
         if: steps.pret.outputs.ok == '1'
         id: site
+        continue-on-error: true
+      # GitHub rate parfois la mise en ligne : on réessaie une fois, puis le tour suivant s'en charge
+      - if: steps.site.outcome == 'failure'
+        run: sleep 40
+      - uses: actions/deploy-pages@v4
+        if: steps.site.outcome == 'failure'
+        continue-on-error: ${{ github.event.schedule != '23 * * * *' }}
       # si la clé est refusée ou si une source est en panne depuis plus de deux jours, GitHub envoie un mail
       - name: Prévenir en cas de problème
         if: steps.bot.outcome == 'failure'

@@ -1,2 +1,0 @@
-# Joueurs suivis dans Power Rankings, même loin du top 10 000 : un pseudo Epic exact par ligne.
-# Clique sur le crayon, ajoute une ligne, puis « Commit changes ». La team est déjà suivie, pas besoin de l'ajouter.

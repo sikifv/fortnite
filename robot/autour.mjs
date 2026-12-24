@@ -30,18 +30,3 @@ export async function noble({ now, attends }) {
   const o = []; for (const [k, n, g] of NOBLE) { await attends(800); const L = ((await lis(`https://map.nobleprac.com/api/sessions?guildId=${g}`)).sessionDatas || []).filter(s => Date.parse(s.createdAt) > now - 29 * JOUR).map(s => [String(s.sessionName).replace(/^Copy of /, '').replace(/\s*\[.*?\]\s*/g, ' ').trim().slice(0, 60), s.createdAt.slice(0, 16) + 'Z']); o.push({ k, n, s: L }); } return { sc: o, scLu: new Date(now).toISOString() };
 }
 
-// Le rang exact d'un joueur, même loin du top 10 000 : la recherche publique de la page officielle d'Epic. Si leur site refuse le robot, on n'insiste pas.
-const EPIC = 'https://www.fortnite.com/competitive/power-rankings.data', AG = { ...UA, accept: '*/*' };
-export function decode(t) { // le format de leur page : un tableau où chaque nombre renvoie à une autre case
-  const A = JSON.parse(t.split('\n')[0]), v = (i, n = 0) => { if (i < 0 || n > 12) return null; const x = A[i]; if (Array.isArray(x)) return x.map(k => typeof k === 'number' ? v(k, n + 1) : k); if (x && typeof x === 'object') { const o = {}; for (const k in x) o[A[+k.slice(1)]] = v(x[k], n + 1); return o; } return x; }; return Object.values(v(0)).find(q => q?.data)?.data || {};
-}
-export async function prExact(nom) {
-  const r = await fetch(`${EPIC}?user=${encodeURIComponent(nom)}&region=EU&_routes=routes%2Fcompetitive.power-rankings`, { headers: AG, signal: AbortSignal.timeout(30000) }); if (r.status !== 200) throw new Error(`Epic refuse le robot (${r.status}${r.headers.get('x-amzn-waf-action') || r.headers.get('cf-mitigated') ? ', vérification' : ''})`);
-  const d = decode(await r.text()), q = d.searchResult; return d.searchStatus === 'found' && q ? { n: q.displayName, rg: q.rank, pr: q.score, d: q.deltaScore || 0, dp: q.deltaPosition || 0, pk: q.peakScore || 0, c: q.country || '' } : { n: nom, no: d.searchStatus || 'inconnu' };
-}
-// La team et les pseudos de amis.txt : relus quand Epic recalcule le PR, quand la liste change, sinon deux fois par jour
-export async function exacts({ J, attends, joueurs, amis, ex, pr, now, dit }) {
-  const noms = {}; try { for (const a of (await J(`/v1/accounts/lookup-by-account-id-bulk?accountIds=${joueurs.map(j => j.id).join(',')}`)).accounts || []) if (a.accountDetails?.epic) noms[idc(a.accountId)] = a.accountDetails.epic; } catch (e) { dit(`Pseudos de la team : ${e.message}`); }
-  const D = joueurs.map(j => ({ id: idc(j.id), nom: noms[idc(j.id)] || ex.r?.find(q => q.id === idc(j.id))?.n })).concat(amis.map(nom => ({ id: '', nom }))).filter(j => j.nom), cle = JSON.stringify(D), vieux = now - Date.parse(ex.lu || 0) > 12 * 36e5; if (!vieux && ex.cle === cle && ex.date === pr.date) return ex;
-  const r = []; for (const j of D) { await attends(2500); const q = await prExact(j.nom); r.push({ ...q, id: j.id }); } dit(`Rang exact lu pour ${r.filter(q => !q.no).length} joueurs sur ${r.length}`); return { cle, date: pr.date, lu: new Date(now).toISOString(), r };
-}

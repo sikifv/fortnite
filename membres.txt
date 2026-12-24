@@ -1,0 +1,5 @@
+# Qui a accès à l'appli : un pseudo par ligne.
+# Bannir quelqu'un : supprime sa ligne, puis « Commit changes ». Il perd l'accès en quelques minutes.
+# Redonner un code neuf à quelqu'un : change un peu son pseudo (astra devient astra 2).
+astra
+nougat

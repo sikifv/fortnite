@@ -1,0 +1,50 @@
+// Le robot : tourne tout seul sur GitHub, toutes les heures. Il cherche les cups finies, lit les games et met le site à jour.
+import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os'; import { spawnSync } from 'node:child_process'; import { fileURLToPath } from 'node:url';
+import { calendrier, classements, nosCups, changements, changeCartes } from './collecte.mjs'; import { assemble } from './assemble.mjs'; import { deverrouille, publie, verrouille } from './coffre.mjs';
+const ICI = path.dirname(fileURLToPath(import.meta.url)), E = process.env, OSI = E.OSIRION || 'https://fnapi.osirion.gg', SRV = E.SERVEUR || 'https://prod.api-fortnite.com', CLE = (E.CLE_API_FORTNITE || '').trim(), now = E.MAINTENANT ? Date.parse(E.MAINTENANT) : Date.now(), MAX = 7, vite = E.VITE ? 0 : 1;
+const f = n => path.join(ICI, 'etat', n + '.json'), lit = (n, d = {}) => { try { return JSON.parse(fs.readFileSync(f(n), 'utf8')); } catch { return d; } }, ecrit = (n, o) => { fs.writeFileSync(f(n) + '.tmp', JSON.stringify(o)); fs.renameSync(f(n) + '.tmp', f(n)); };
+const dit = t => console.log(t), attends = ms => new Promise(r => setTimeout(r, ms * vite)), res = id => path.join(ICI, 'resultats', id + '.json.gz');
+const BASE = path.join(ICI, '..'); let COFFRE; try { COFFRE = await deverrouille(BASE, (E.CODE_CHEF || '').trim()); } catch (e) { // sans le bon code chef, on ne touche à rien : le site reste comme il est
+  const m = { 'chef-absent': 'Le secret CODE_CHEF a disparu : remets-le.', 'chef-change': 'Le secret CODE_CHEF a changé : remets l\'ancien.', 'chef-court': 'Le secret CODE_CHEF est trop court : utilise celui que l\'appli génère.' }[e.message]; if (!m) throw e; dit(m); if (E.GITHUB_STEP_SUMMARY) fs.appendFileSync(E.GITHUB_STEP_SUMMARY, m + '\n'); process.exit(1); }
+for (const d of ['etat', 'resultats']) fs.mkdirSync(path.join(ICI, d), { recursive: true });
+const S = { seuils: lit('seuils'), cups: lit('cups'), mes: lit('nos-cups'), absents: lit('absents'), credits: lit('credits'), vie: lit('vie', { ok: now }), cal: lit('calendrier', []), nouv: lit('nouveautes', []), cartes: lit('cartes') }, joueurs = JSON.parse(fs.readFileSync(path.join(ICI, 'base', 'joueurs.json'), 'utf8')); let probleme = '', code = 0;
+const J = async u => { for (let i = 0; ; i++) { const r = await fetch(OSI + u, { signal: AbortSignal.timeout(40000) }).catch(e => ({ ok: false, status: 0, m: e.message })); if (r.ok) return r.json(); if (i >= 2 || (r.status && r.status !== 429 && r.status < 500)) throw new Error(`réponse ${r.status || r.m}`); await attends(20000 * (i + 1)); } };
+const garde = () => { ecrit('seuils', S.seuils); ecrit('cups', S.cups); ecrit('nos-cups', S.mes); };
+
+const RAPIDE = E.GITHUB_EVENT_NAME === 'push' && fs.existsSync(f('vie')); // la liste des membres ou l'appli vient de changer : on remet le site en ligne tout de suite, le reste attend l'heure suivante
+if (RAPIDE) dit('Remise en ligne rapide.'); else try {
+  const TT = (await J('/v1/tournaments?region=EU')).tournaments || []; if (!TT.length) throw new Error('aucun tournoi renvoyé');
+  const cal = calendrier(TT, now), premier = !fs.existsSync(f('vie')), N = premier ? [] : changements(S.cal, cal, now); // premier passage : rien à comparer
+  if (cal.length) { S.cal = cal; ecrit('calendrier', cal); } try { const c = changeCartes(S.cartes, (await J('/v1/maps?lang=fr')).maps, now); N.push(...c.N); S.cartes = c.S; ecrit('cartes', S.cartes); } catch (e) { dit(`Maps pas vérifiées : ${e.message}`); }
+  if (N.length) dit(`Changements : ${N.map(n => n.k + ' ' + n.id).join(', ')}`); S.nouv = [...N, ...S.nouv].filter(n => now - Date.parse(n.t) < 21 * 864e5).slice(0, 40); ecrit('nouveautes', S.nouv); await classements(TT, { J, attends, garde, now, seuils: S.seuils, cups: S.cups, dit }); await nosCups(TT, { J, attends, garde, now, mes: S.mes, joueurs, dit }); S.vie.ok = now;
+} catch (e) { dit(`Classements injoignables : ${e.message}`); if (now - S.vie.ok > 48 * 36e5) { probleme = 'classements'; code = 1; } }
+
+// curl télécharge le replay ; la clé passe par l'entrée standard et n'est jamais envoyée à un autre site en cas de redirection
+function telecharge(u, sortie, cle = CLE, n = 0) {
+  const t = [`url = "${u}"`, `output = "${sortie}"`, 'silent', 'max-time = 900', 'connect-timeout = 30', 'write-out = "%{http_code} %{redirect_url}"', ...(cle ? [`header = "x-api-key: ${cle.replace(/["\\\r\n]/g, '')}"`] : [])].join('\n'), x = spawnSync('curl', ['-K', '-'], { input: t, encoding: 'utf8' }), [k, vers] = (x.stdout || '').trim().split(' ');
+  if (+k >= 300 && +k < 400 && vers && n < 3) return telecharge(vers, sortie, new URL(vers).host === new URL(u).host ? cle : '', n + 1); return x.status === 0 || +k >= 400 ? +k : 0;
+}
+// games à lire : les nôtres passent un peu devant les finales, les plus récentes d'abord
+const absent = id => { S.absents[id] = { n: (S.absents[id]?.n || 0) + 1, t: now }; }, perdue = id => (S.absents[id]?.n || 0) >= 5, dispo = id => !perdue(id) && now - (S.absents[id]?.t || 0) > 7 * 36e5; // un replay peut arriver en retard : 5 essais espacés
+const VIE = 30 * 864e5; // Epic garde les replays environ 30 jours
+function aFaire() { // à tour de rôle : une game d'Oasis, une game de finale, une de nos cups (celles qui expirent en premier d'abord)
+  const vus = new Set(), bon = g => /^[0-9a-f]{32}$/i.test(g), ok = c => Date.parse(c.fin || c.f) > now - VIE, liste = (L, x = '') => L.flatMap(c => c.g.filter(bon).map((id, i) => ({ id, nom: c.nom + x, n: i + 1 }))), lue = g => fs.existsSync(res(g.id)), dejaPC = g => fs.existsSync(path.join(ICI, 'secours', g.id + '.json.gz')), t = c => Date.parse(c.fin || c.f);
+  const O = liste(Object.values(S.seuils).filter(c => c.top && ok(c)).sort((a, b) => t(b) - t(a)).map(c => ({ nom: 'Oasis, top 3 de ' + c.n, g: c.top }))), sais = k => +(/^S(\d+)_/.exec(k)?.[1] || 0), ici = Math.max(0, ...Object.keys(S.cups).map(sais)), F = liste(Object.entries(S.cups).filter(([k, c]) => ok(c) && sais(k) === ici).map(e => e[1]).sort((a, b) => t(b) - t(a)).map(c => ({ nom: 'Finale ' + c.nom, g: c.games }))), M = liste(Object.values(S.mes).filter(c => c.h && ok(c)).sort((a, b) => t(a) - t(b)).map(c => ({ nom: c.nom, g: c.h.map(h => h[0]) })), ' (la nôtre)'); // nos games déjà lues depuis le PC passent en dernier
+  const reste = L => L.filter(g => !lue(g) && dispo(g.id)), A = [reste(O).slice(0, Math.max(0, 40 - O.filter(lue).length)), reste(F), reste(M).filter(g => !dejaPC(g))], R = []; while (A.some(q => q.length)) for (const q of A) { const g = q.shift(); if (g && !vus.has(g.id)) { vus.add(g.id); R.push(g); } } return [...R, ...reste(M).filter(g => dejaPC(g) && !vus.has(g.id))]; }
+const jour = new Date(now).toISOString().slice(0, 10); if (S.credits.jour !== jour) S.credits = { jour, n: 0 }; let quota = false;
+if (RAPIDE) probleme = S.vie.p || ''; else if (!CLE) { dit('Pas de clé api-fortnite.com : je ne lis pas de replay.'); probleme ||= 'cle-absente'; }
+else for (const g of aFaire()) {
+  if (S.credits.n >= MAX) { quota = true; break; } const d = fs.mkdtempSync(path.join(os.tmpdir(), 'replay-')), r = path.join(d, 'game.replay'); dit(`${g.nom}, game ${g.n} : téléchargement`);
+  try {
+    const q = telecharge(`${SRV}/api/v1/replays/${g.id}`, r);
+    if (q === 429 || q === 402) { S.credits.n = MAX; quota = true; break; } if (q === 401 || q === 403) { probleme = 'cle-refusee'; code = 1; break; }
+    if (q === 404 || q === 410) { absent(g.id); dit('  replay introuvable'); continue; } if (q !== 200) throw new Error(q ? `réponse ${q}` : 'téléchargement coupé'); S.credits.n++;
+    const x = spawnSync('dotnet', [path.join(ICI, 'lecteur', 'AppliReplayReader.dll'), '--lire', r, res(g.id)], { encoding: 'utf8', timeout: 6e5 }); if (x.status !== 0 || !fs.existsSync(res(g.id))) { absent(g.id); dit(`  illisible : ${(x.stdout || x.stderr || '').slice(-300)}`); } else dit('  lue');
+  } catch (e) { dit(`  raté : ${e.message}`); S.rate = (S.rate || 0) + 1; if (S.rate >= 3) break; } finally { fs.rmSync(d, { recursive: true, force: true }); ecrit('credits', S.credits); ecrit('absents', S.absents); }
+}
+ecrit('credits', S.credits); ecrit('absents', S.absents); S.vie.p = probleme; ecrit('vie', S.vie);
+const reste = aFaire().length, r = await assemble({ base: BASE, etat: S, joueurs, now, reste, quota, probleme }); dit(`Site à jour : ${r.finales} finales, ${r.nos} de nos cups, ${reste} games encore à lire.`);
+await publie(BASE, COFFRE); await verrouille(BASE, COFFRE);
+if (E.GITHUB_OUTPUT) fs.appendFileSync(E.GITHUB_OUTPUT, `garde=${r.garde || COFFRE?.premier ? 1 : 0}\n`);
+if (E.GITHUB_STEP_SUMMARY) fs.appendFileSync(E.GITHUB_STEP_SUMMARY, `Finales : ${r.finales}. Nos cups : ${r.nos}. Games à lire : ${reste}.${probleme ? ` Problème : ${probleme}.` : ''}\n`);
+process.exit(code);

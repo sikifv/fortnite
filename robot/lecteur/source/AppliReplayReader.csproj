@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework><AssemblyName>AppliReplayReader</AssemblyName><Nullable>disable</Nullable><ImplicitUsings>enable</ImplicitUsings><LangVersion>latest</LangVersion><AllowUnsafeBlocks>true</AllowUnsafeBlocks><EnableDefaultCompileItems>false</EnableDefaultCompileItems><NoWarn>$(NoWarn);CS8632;CS0649;CS0169</NoWarn><InvariantGlobalization>true</InvariantGlobalization><UseAppHost>false</UseAppHost><DebugType>none</DebugType><RollForward>Major</RollForward></PropertyGroup>
+  
+  <ItemGroup>
+    <Compile Include="*.cs" />
+    <Compile Include="bibliotheque/src/{FortniteReplayReader,Unreal.Core,Unreal.Encryption,OozSharp}/**/*.cs" Exclude="bibliotheque/src/**/obj/**" />
+    <Compile Include="bibliotheque/src/FortniteReplayReader/**/*.cs;bibliotheque/src/Unreal.Core/**/*.cs;bibliotheque/src/Unreal.Encryption/**/*.cs;bibliotheque/src/OozSharp/**/*.cs" />
+  </ItemGroup>
+</Project>

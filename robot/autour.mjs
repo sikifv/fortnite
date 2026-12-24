@@ -7,13 +7,13 @@ const lis = async u => { for (let i = 0; ; i++) { const r = await fetch(u, { hea
 // Le PR d'Epic change une fois par semaine : 100 pages lues seulement quand la date change
 export async function powerRankings({ J, attends, now, pr, dit }) {
   const p0 = (await J(PRL(0))).leaderboard, date = p0?.entries?.[0]?.sessionHistory?.[0]?.endTime; if (!date) throw new Error('PR vide'); if (pr.date === date && pr.r?.length) return pr; dit(`Power Rankings du ${date.slice(0, 10)}`);
-  const r = [], prend = L => { for (const e of L) { const s = e.sessionHistory?.[0]?.trackedStats || {}, j = e.players[0]; r.push([idc(j.accountId), j.username, e.pointsEarned, s.deltaPR || 0, s.deltaPosition || 0, s.countingEvents || 0, s.peakPerf || 0, s.peakPR || 0]); } }; prend(p0.entries);
+  const r = [], prend = L => { for (const e of L) { const s = e.sessionHistory?.[0]?.trackedStats || {}, j = e.players?.[0]; r.push([j?.accountId ? idc(j.accountId) : '', j?.username || 'Compte sans nom', e.pointsEarned, s.deltaPR || 0, s.deltaPosition || 0, s.countingEvents || 0, s.peakPerf || 0, s.peakPR || 0]); } }; prend(p0.entries);
   for (let p = 1; p < Math.min(p0.totalPages || 1, 100); p++) { await attends(1100); prend((await J(PRL(p))).leaderboard?.entries || []); } return { date, lu: new Date(now).toISOString(), r };
 }
 // Qui joue en Europe : le PR est mondial, on repère les joueurs vus dans les classements des cups EU
 export async function europe({ J, attends, TT, eu, pr, dit, page, now }) {
   const top = new Set(pr.r.map(q => q[0])), S = new Set(eu.ids || []), vues = new Set(eu.vues || []), W = TT.flatMap(t => t.eventWindows || []).filter(w => /(TriosCashCup|ReloadDuosCashCup|PerformanceEvaluation\w*)_Event\d+Round1_EU$/.test(w.eventWindowId) && Date.parse(w.endTime) < now - 36e5 && Date.parse(w.endTime) > now - 26 * JOUR && !vues.has(w.eventWindowId)).sort((a, b) => Date.parse(b.endTime) - Date.parse(a.endTime)).slice(0, 2);
-  for (const w of W) { dit(`Joueurs EU : ${w.eventWindowId}`); let tot = 1; for (let p = 0; p < tot && p < 50; p++) { await attends(1100); const lb = (await J(page(w, p))).leaderboard; tot = lb.totalPages || 1; for (const e of lb.entries || []) for (const j of e.players) { const i = idc(j.accountId); if (top.has(i)) S.add(i); } } vues.add(w.eventWindowId); } return { ids: [...S], vues: [...vues].slice(-40) };
+  for (const w of W) { dit(`Joueurs EU : ${w.eventWindowId}`); let tot = 1; for (let p = 0; p < tot && p < 50; p++) { await attends(1100); const lb = (await J(page(w, p))).leaderboard; tot = lb.totalPages || 1; for (const e of lb.entries || []) for (const j of e.players || []) { if (!j?.accountId) continue; const i = idc(j.accountId); if (top.has(i)) S.add(i); } } vues.add(w.eventWindowId); } return { ids: [...S], vues: [...vues].slice(-40) };
 }
 const BONUS = [0, 25, 50, 75, 100, 125, 150, 175, 200, 225, 250, 275, 300, 325, 350, 400, 450, 500, 600, 700, 800, 1000];
 export async function rangs({ J, attends, joueurs, eq }) {

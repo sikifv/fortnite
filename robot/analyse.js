@@ -57,5 +57,10 @@
     for (const i in M) { const c = [0, 1].map(a => med(M[i].v.map(p => p[a]))); const [x, y] = XY(T, c[0], c[1]); met({ i, k: M[i].k, x, y }); }
     for (const o of croise(J, 3, 45, new Set(Object.keys(M)))) { const [x, y] = XY(T, o.p[0], o.p[1]); met({ i: o.i, k: o.k, x, y }); } return D;
   }
-  R.Analyse = { XY, decor, repare, equipes, finale, base, croise };
+  // où chaque équipe se pose et ce qu'elle devient. L : [game, n° de game]. Une ligne = [n°, place, secondes en vie, éliminations, coffres en 2 min, noms, positions]
+  function drops(L, T) {
+    return L.flatMap(([j, n]) => { const S = {}, E = {}; for (const x of j.s || []) S[x.c.toLowerCase().slice(0, 12)] = x.s; for (const q of j.j) if (q.l) (E[q.e] ??= []).push(q);
+      return Object.values(E).map(m => { const I = m.map(q => q.q), vie = m.map(q => S[q.c.toLowerCase().slice(0, 12)]?.du ?? (q.r.at(-3) < 170 ? q.r.at(-3) : 999)); return [n, Math.min(...m.map(q => q.p)), Math.round(Math.max(...vie)), m.reduce((a, q) => a + q.k, 0), j.c.filter(c => c.k !== 1 && I.includes(c.q) && c.t <= m[I.indexOf(c.q)].t + 120).length, m.map(q => q.n), m.flatMap(q => XY(T, q.l[0], q.l[1]).map(Math.round))]; }).sort((a, b) => a[1] - b[1]); });
+  }
+  R.Analyse = { XY, drops, decor, repare, equipes, finale, base, croise };
 })(typeof window === 'undefined' ? globalThis : window);

@@ -10,14 +10,15 @@ jobs:
     steps:
       - run: |
           U='siki-data-app (https://github.com/sikifv/fortnite; lecture une fois par jour)'
-          curl -s -A "$U" https://fortnite.weirdgloop.org/robots.txt | head -60
-          sleep 2
-          curl -s -A "$U" -o a.html -w '%{http_code} %{size_download}\n' 'https://fortnite.weirdgloop.org/w/Available_Items_(Reload)'
-          sleep 2
-          curl -s -A "$U" -o b.html -w '%{http_code} %{size_download}\n' 'https://fortnite.weirdgloop.org/w/Available_Items_(Battle_Royale)'
-          head -c 600 a.html
+          curl -s -A "$U" https://fortnite.weirdgloop.org/robots.txt | grep -v "talk\|Module\|Bucket\|Forum\|bucket\|forum\|Guide\|LEGO" | tail -60
+          for p in Thunder_Shotgun Striker_AR Crown_Holder_AR Update_v44.10; do sleep 2; curl -s -A "$U" -o $p.html -w "$p %{http_code} %{size_download}\n" "https://fortnite.weirdgloop.org/w/$p"; done
           python3 - <<'P'
           import re
-          for f in 'ab':
-              t=open(f+'.html').read(); i=t.find('mw-parser-output'); print('=====',f,len(t)); print(t[i:i+3500]); j=t.find('Morphite Pump' if f=='a' else 'Thunder Shotgun'); print('-----'); print(t[j-1500:j+1200])
+          for f in ['Thunder_Shotgun','Striker_AR']:
+              t=open(f+'.html').read(); print('=====',f)
+              for m in re.finditer('Reload Time|Magazine Size|Fire Rate|Structure Damage|Headshot',t): print(m.start(),m.group(),end=' | ')
+              i=t.find('Magazine'); print('\n',t[max(0,i-3500):i+2500])
+          t=open('Update_v44.10.html').read()
+          x=re.sub(r'<script.*?</script>|<style.*?</style>','',t,flags=re.S)
+          for m in re.finditer(r'<h([2-4]) id="([^"]*)"',x): print(m.group(1),m.group(2))
           P

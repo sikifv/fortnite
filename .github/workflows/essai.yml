@@ -1,0 +1,23 @@
+name: Essai
+on:
+  push:
+    branches: [essai-wiki]
+permissions:
+  contents: read
+jobs:
+  e:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          U='siki-data-app (https://github.com/sikifv/fortnite; lecture une fois par jour)'
+          curl -s -A "$U" https://fortnite.weirdgloop.org/robots.txt | head -60
+          sleep 2
+          curl -s -A "$U" -o a.html -w '%{http_code} %{size_download}\n' 'https://fortnite.weirdgloop.org/w/Available_Items_(Reload)'
+          sleep 2
+          curl -s -A "$U" -o b.html -w '%{http_code} %{size_download}\n' 'https://fortnite.weirdgloop.org/w/Available_Items_(Battle_Royale)'
+          head -c 600 a.html
+          python3 - <<'P'
+          import re
+          for f in 'ab':
+              t=open(f+'.html').read(); i=t.find('mw-parser-output'); print('=====',f,len(t)); print(t[i:i+3500]); j=t.find('Morphite Pump' if f=='a' else 'Thunder Shotgun'); print('-----'); print(t[j-1500:j+1200])
+          P

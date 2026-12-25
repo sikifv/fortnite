@@ -24,8 +24,8 @@ export async function classements(TT, { J, attends, garde, now, seuils, cups, di
     const nb = {}; for (const e of en) for (const g of e.sessionHistory || []) (nb[g.sessionId] ??= { n: 0, f: g.endTime }).n++;
     const games = Object.entries(nb).filter(([k, v]) => v.n >= en.length * .7 && sid.test(k)).sort((a, b) => a[1].f.localeCompare(b[1].f)).map(z => z[0]);
     if (!zb(id) && !zb(t.eventId) && en.length >= 8 && en.length <= 100 && (lb.totalPages || 1) <= 1 && games.length >= 2 && Object.keys(nb).length <= games.length + 3) { o.finale = 1; cups[id] = { nom: o.n, sous: o.n2, debut: o.d, fin: o.f, games, eq: en.map(e => ({ r: e.rank, p: e.pointsEarned, j: e.players.map(p => [p.accountId, p.username]) })) }; }
-    // Oasis n'a pas de finale : les games des 3 premières teams servent à relever les coffres
-    if (/PunchBerry/.test(o.pl) && !zb(id)) { const S = en.slice(0, 3).map(e => (e.sessionHistory || []).map(g => g.sessionId).filter(g => sid.test(g))); o.top = [...new Set(Array.from({ length: 20 }, (_, n) => S.map(q => q[n]).filter(Boolean)).flat())]; }
+    // Reload, sur la map du moment, n'a presque jamais de finale : les games des 3 premières teams servent à relever les coffres
+    if (/PunchBerry|SourSpawn|PiperBoot|BlastBerry|Sunflower|_RE_/.test(o.pl) && !zb(id)) { const S = en.slice(0, 3).map(e => (e.sessionHistory || []).map(g => g.sessionId).filter(g => sid.test(g))); o.top = [...new Set(Array.from({ length: 20 }, (_, n) => S.map(q => q[n]).filter(Boolean)).flat())]; }
     if (o.finale) cups[id].pl = o.pl; seuils[id] = o; garde();
   }
 }

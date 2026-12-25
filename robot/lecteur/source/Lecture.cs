@@ -5,6 +5,9 @@ class Lecteur() : ReplayReader(null, ParseMode.Full) {
   void E(FormattableString s) => S.Add(Invariant(s).Split('\t'));
   string N(uint? g) => g is uint u && _netGuidCache.NetGuidToPathName.TryGetValue(u, out var s) ? s : "";
   static string V(FVector v) => v is null ? "" : Invariant($"{v.X:F0},{v.Y:F0},{v.Z:F0}");
+  // ce qu'on casse à la pioche, d'après le nom de l'objet. Un nom ambigu (mur, sol) ne compte pas
+  static readonly System.Text.RegularExpressions.Regex ME = new(@"\b(Apollo_|Neo_|BP_)?(Car|Bus|Van|Truck)_|Truck|Metal|Steel|Chain_?[Ll]ink|Railing|Catwalk|Girder|StorageTank|GasTank|\bIND_|_IND_|IDN_|Rusty|Shelves|Industrial|_Loader|Tractor|Conveyor|Fridge|Refriger|HVAC|Vending|Dumpster|Barbed|Shelving|Lamp_?Post|Street_?Light|Generator|Machine|Locker|Forklift|Crane_|Antenna|Scaffold|Oven_|Stove|Washer|Dryer|_RV_|Satellite|Server|ShippingContainer|Cargo|Silo|Trailer_|Robot"), BR = new(@"Crypt|Pueblo|Rock|Stone|Brick|Rubble|Cliff|Concrete|Cement|Boulder|Ancients|Statue|Grave|Cobble|Marble|Chimney"), BO = new(@"Boardwalk|Rural|Cactus|Tree|Pine|Oak|Palm|Cypress|Conifer|Banyan|Willow|Wood|Barn|_Log_|Crate|_Hay|Bookshel|Cabinet|Couch|Sofa|Chair|Table|Desk|_Bed_|Dresser|Bench|Picnic|Stump|Birch|Maple|Spruce|Bamboo");
+  static string Mat(string n) { n = n[(n.LastIndexOf('.') + 1)..]; return n == "" || n.Contains("Silky") || n.Contains("Landscape") || n.StartsWith("PBWA") ? null : n.Contains("Wood") ? "B" : ME.IsMatch(n) ? "M" : BR.IsMatch(n) ? "P" : BO.IsMatch(n) ? "B" : null; }
   // objets de décor utiles : le replay dit quand on les touche, pas où
   static string Type(string n) => n.Contains("SilkyBingo") ? "baril" : n.Contains("SilkyTanker") ? "camion" : n.Contains("SilkyDino") || n.Contains("SlurpSilo") || n.Contains("SlurpTank") ? "cuve" : n.Contains("Outdoor_Campfire") ? "feu" : n.Contains("FoodBox_Produce") ? "fruit" : null;
   protected override void OnChannelOpened(uint i, NetworkGUID? a) {
@@ -20,7 +23,7 @@ class Lecteur() : ReplayReader(null, ParseMode.Full) {
         if (p.ReplicatedMovement?.Location is { } L && (!vu.TryGetValue(id, out var q) || t - q >= .4f)) { vu[id] = t; E($"P\t{t:F2}\t{id}\t{V(L)}"); }
         if (p.CurrentWeapon is { } w && w != 0 && (!arme.TryGetValue(id, out var y) || y != w)) { arme[id] = w; E($"ARM\t{t:F2}\t{id}\t{w}"); }
         break;
-      case BatchedDamageCues h when h.HitActor is uint hx && t > 62: { E($"TIR\t{t:F2}\t{id}\t{hx}\t{h.Magnitude ?? 0}\t{(h.bIsCritical == true ? 1 : 0)}\t{h.SourceWeapon}"); if (h.Location is not null && N(hx) is var hn && Type(hn) is { } hk) E($"COUP\t{hk}\t{hn}\t{h.Location.X * 10:F0},{h.Location.Y * 10:F0},{h.Location.Z * 10:F0}"); break; }
+      case BatchedDamageCues h when h.HitActor is uint hx && t > 62: { E($"TIR\t{t:F2}\t{id}\t{hx}\t{h.Magnitude ?? 0}\t{(h.bIsCritical == true ? 1 : 0)}\t{h.SourceWeapon}"); if (h.Location is not null && N(hx) is var hn && Type(hn) is { } hk) E($"COUP\t{hk}\t{hn}\t{h.Location.X * 10:F0},{h.Location.Y * 10:F0},{h.Location.Z * 10:F0}"); if (h.Location is not null && Mat(N(hx)) is { } hm) E($"MAT\t{hm}\t{id}\t{h.SourceWeapon}\t{h.Location.X * 10:F0},{h.Location.Y * 10:F0}"); break; }
       case HealthSet hs: E($"VIE\t{t:F2}\t{id}\t{hs.HealthCurrentValue}\t{hs.ShieldCurrentValue}"); break;
       case PlayerBuild pb: if (pb.TeamIndex is int ti && poses.Add(id) && System.Text.RegularExpressions.Regex.IsMatch(N(Channels[i]?.Actor?.Archetype?.Value), "PBWA_[A-Z]1_(Solid|Floor|StairW|RoofC)_C") && Channels[i]?.Actor?.Location is { } pl) E($"POSE\t{t:F2}\t{ti}\t{V(pl)}"); break;
       case FortPlayerState q2: if ((q2.PlayerID ?? (int?)q2.PlayerId) is int pid) E($"JOU\t{id}\t{pid}"); break;
@@ -30,3 +33,4 @@ class Lecteur() : ReplayReader(null, ParseMode.Full) {
 [Unreal.Core.Attributes.NetFieldExportGroup("/Game/Building/ActorBlueprints/Containers/AlwaysSpawn_NormalChest.AlwaysSpawn_NormalChest_C", minimalParseMode: ParseMode.Full)] public class CoffreSur : BaseContainer { }
 [Unreal.Core.Attributes.NetFieldExportGroup("/Game/Building/ActorBlueprints/Containers/AlwaysSpawn_RareChest.AlwaysSpawn_RareChest_C", minimalParseMode: ParseMode.Full)] public class CoffreRare : BaseContainer { }
 [Unreal.Core.Attributes.NetFieldExportGroup("/Game/Building/ActorBlueprints/Containers/Tiered_Chest_Sunflower.Tiered_Chest_Sunflower_C", minimalParseMode: ParseMode.Full)] public class CoffreReload : BaseContainer { }
+[Unreal.Core.Attributes.NetFieldExportGroup("/Vega/Environment/Scripted/ChrisK/LLama/Vega_AthenaSupplyDrop_Llama_Scripted.Vega_AthenaSupplyDrop_Llama_Scripted_C", minimalParseMode: ParseMode.Full)] public class LamaVega : SupplyDropLlama { }

@@ -78,7 +78,7 @@
           ...(long.f ? { ro: simp(tr.filter(z => z[0] >= 150), 2.5) } : {}), ...(j.z?.length ? { z: j.z.slice(0, 9).map(z => [arr(z[0] - t0), arr(z[1] - t0), z[2], ...XY(T, z[3], z[4]).map(arr)]) } : {}), ...(j.x ? { kt: j.x.filter(x => I.includes(x[2]) && !I.includes(x[1])).map(x => arr(x[0] - t0)), mt: j.x.filter(x => I.includes(x[1])).map(x => arr(x[0] - t0)) } : {}) }); } }
     const pc = o => o.de > 1 ? (o.p - 1) / (o.de - 1) : 0, med2 = L => L.length ? r1(med(L)) : null, st = [0, 1, 2, 3].map(n => { const G = tous.filter(o => n < 3 ? o.nc === n : o.nc > 2); return [G.length, G.filter(o => o.d < 180).length, G.length ? r1(G.reduce((a, o) => a + o.p, 0) / G.length) : null]; });
     const cm = f => { const G = tous.filter(o => o.nc > 0 && (o.d < 180) === f); return [G.length, med2(G.map(o => o.e)), med2(G.map(o => o.t1).filter(t => t != null)), med2(G.map(o => o.c45))]; };
-    return { st, vif: cm(false), mort: cm(true), P: P.filter(o => fin.size ? fin.has(o.g) : o.rk).sort((a, b) => fin.has(b.g) - fin.has(a.g) || pc(a) - pc(b)).slice(0, 420) };
+    return { st, vif: cm(false), mort: cm(true), P: P.filter(o => fin.size ? fin.has(o.g) : o.rk || pc(o) <= .5).sort((a, b) => fin.has(b.g) - fin.has(a.g) || !!b.rk - !!a.rk || pc(a) - pc(b)).slice(0, 420) };
   }
   R.Analyse = { XY, drops, plans, decor, repare, equipes, finale, base, croise };
 })(typeof window === 'undefined' ? globalThis : window);

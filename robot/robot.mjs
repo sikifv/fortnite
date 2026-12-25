@@ -1,6 +1,6 @@
 // Le robot : tourne tout seul sur GitHub, toutes les heures. Il cherche les cups finies, lit les games et met le site à jour.
 import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os'; import { spawnSync } from 'node:child_process'; import { fileURLToPath } from 'node:url';
-import { calendrier, classements, nosCups, changements, changeCartes, page } from './collecte.mjs'; import { powerRankings, europe, rangs, warLegend, noble } from './autour.mjs'; import { annonces } from './discord.mjs'; import { assemble } from './assemble.mjs'; import { deverrouille, publie, verrouille } from './coffre.mjs';
+import { calendrier, classements, nosCups, changements, changeCartes, page } from './collecte.mjs'; import { powerRankings, europe, rangs, warLegend, noble } from './autour.mjs'; import { annonces, logos } from './discord.mjs'; import { assemble } from './assemble.mjs'; import { deverrouille, publie, verrouille } from './coffre.mjs';
 const ICI = path.dirname(fileURLToPath(import.meta.url)), E = process.env, OSI = E.OSIRION || 'https://fnapi.osirion.gg', SRV = E.SERVEUR || 'https://prod.api-fortnite.com', CLE = (E.CLE_API_FORTNITE || '').trim(), now = E.MAINTENANT ? Date.parse(E.MAINTENANT) : Date.now(), MAX = 7, vite = E.VITE ? 0 : 1;
 const f = n => path.join(ICI, 'etat', n + '.json'), lit = (n, d = {}) => { try { return JSON.parse(fs.readFileSync(f(n), 'utf8')); } catch { return d; } }, ecrit = (n, o) => { fs.writeFileSync(f(n) + '.tmp', JSON.stringify(o)); fs.renameSync(f(n) + '.tmp', f(n)); };
 const dit = t => console.log(t), attends = ms => new Promise(r => setTimeout(r, ms * vite)), res = id => path.join(ICI, 'resultats', id + '.json.gz');
@@ -24,6 +24,7 @@ if (RAPIDE) dit('Remise en ligne rapide.'); else try {
 if (!POUSSE) { const essaie = async (nom, k, f) => { try { S[k] = await f(); ecrit({ pr: 'pr', eu: 'europe', eq: 'equipe', ag: 'agenda' }[k], S[k]); } catch (e) { dit(`${nom} pas à jour : ${e.message}`); } };
   if (!LEGER) await essaie('Rangs', 'eq', () => rangs({ J, attends, joueurs, eq: S.eq })); await essaie('War Legend', 'ag', async () => ({ ...S.ag, ...await warLegend({ ag: S.ag, now, dit }) })); await essaie('Noble', 'ag', async () => ({ ...S.ag, ...await noble({ now, attends }) }));
   const jeton = (E.JETON_DISCORD || '').trim(); if (jeton) await essaie('Discord', 'ag', async () => ({ ...S.ag, dc: await annonces({ jeton, attends, now, dit }), dcLu: new Date(now).toISOString() })); else dit('Pas de jeton Discord : les horaires annoncés ne sont pas lus.');
+  if (!LEGER) await essaie('Logos', 'ag', async () => ({ ...S.ag, logos: await logos(S.ag.logos) }));
   if (!LEGER) await essaie('Power Rankings', 'pr', () => powerRankings({ J, attends, now, pr: S.pr, dit })); if (!LEGER && S.pr.r?.length) await essaie('Joueurs EU', 'eu', async () => europe({ J, attends, TT: (await J('/v1/tournaments?region=EU')).tournaments || [], eu: S.eu, pr: S.pr, dit, page, now })); }
 
 // curl télécharge le replay ; la clé passe par l'entrée standard et n'est jamais envoyée à un autre site en cas de redirection

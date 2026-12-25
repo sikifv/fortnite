@@ -2,10 +2,10 @@
 import fs from 'node:fs'; import path from 'node:path'; import zlib from 'node:zlib'; import { fileURLToPath } from 'node:url'; import './analyse.js'; import { CALAGE, quelleCarte } from './cartes.mjs';
 const ICI = path.dirname(fileURLToPath(import.meta.url)), A = globalThis.Analyse, court = c => c.toLowerCase().slice(0, 12), json = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return d; } }, propre = id => id.replace(/[^\w#-]/g, '').replace('#', '-');
 // Serveurs de practice : activité relevée + ce que le staff annonce sur Discord (base/annonces.json sert de départ, avant la première annonce reçue)
-const POYO = [['pnzr', 'Poyo No Zone Rules'], ['psolo', 'Poyo Solo Division']];
+const POYO = [['pprest', 'Poyo Prestige Division'], ['pleg', 'Poyo Legends Division'], ['pmas', 'Poyo Master Division'], ['pnzr', 'Poyo No Zone Rules'], ['psolo', 'Poyo Solo Division']], RANG = ['pro', 'd1', 'd2', 'd3', 'd0', 'closed', 'solos', ...POYO.map(p => p[0])];
 function practice(ag, now) {
   const D = json(path.join(ICI, 'base', 'annonces.json'), {}), vit = a => a && ((a.s || []).some(s => s.h > now - 6 * 36e5) || a.pause?.d > now || a.suite > now - 36e5), T = [...(ag.sc || []), ...POYO.map(([k, n]) => ({ k, n, s: null }))];
-  return T.map(q => { const a = ag.dc?.[q.k], b = D[q.k], x = vit(a) ? a : vit(b) ? b : null; return x ? { ...q, a: { s: (x.s || []).filter(s => s.h > now - 12 * 36e5), pause: x.pause?.d > now ? x.pause : null, suite: x.suite > now - 36e5 ? x.suite : null } } : q; });
+  return T.sort((a, b) => RANG.indexOf(a.k) - RANG.indexOf(b.k)).map(q => { const a = ag.dc?.[q.k], b = D[q.k], x = vit(a) ? { ...a, s: [...(a.s || []), ...(b?.s || []).filter(s => !(a.s || []).some(z => Math.abs(z.h - s.h) < 21 * 6e4 && z.n === s.n))].sort((u, v) => u.h - v.h) } : vit(b) ? b : null; return x ? { ...q, a: { s: (x.s || []).filter(s => s.h > now - 12 * 36e5), pause: x.pause?.d > now ? x.pause : null, suite: x.suite > now - 36e5 ? x.suite : null } } : q; });
 }
 export async function assemble({ base, etat, joueurs, now, reste, quota, probleme }) {
   const D = path.join(base, 'donnees'), POI = json(path.join(ICI, 'base', 'villes.json'), {}), FIXE = json(path.join(ICI, 'base', 'objets.json'), {}); for (const d of ['f', 'g', 'c']) fs.mkdirSync(path.join(D, d), { recursive: true });

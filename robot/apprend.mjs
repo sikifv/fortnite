@@ -1,6 +1,7 @@
 // Ce que le bot AI Gameplan retient de TOUTES les games lues : où l'on marche, quels coffres s'ouvrent, comment finissent les fights, quand on part, où tombent les zones.
 // Un résumé par game, puis des sommes : rien de nominatif n'est gardé.
 const med = L => { if (!L.length) return null; const v = [...L].sort((a, b) => a - b); return v[v.length >> 1]; }, r1 = v => Math.round(v * 10) / 10, ro = Math.round;
+import { horaire } from './releve.mjs';
 export const COTE = { br: 5 }; // taille d'une case du plan des passages, en mètres (4 m en Reload)
 export const vide = () => ({ ids: [], cel: {}, ch: [], eq: [], z: [], pos: [], ry: [], srv: 0 });
 export function resume(j, id, T, A, k) {
@@ -21,8 +22,8 @@ export function resume(j, id, T, A, k) {
   const par = Object.fromEntries(P.map(q => [q.q, q])); for (const c of j.c) { const [x, y] = XY(c.p[0], c.p[1]), q = par[c.q]; o.ch.push([r1(x), r1(y), ro((c.p[2] || 0) / 100), c.k, 1, q && c.t >= q.t && c.t - q.t < 180 ? 1 : 0]); }
   // le rythme : secondes par coffre, chez ceux qui en ouvrent au moins 4 en 3 min
   for (const q of P) { const L = j.c.filter(c => c.k !== 1 && c.q === q.q && c.t >= q.t - 1 && c.t <= q.t + 180).map(c => c.t).sort((a, b) => a - b); if (L.length > 3) o.ry.push(r1((L.at(-1) - L[0]) / (L.length - 1))); } if (P.length > 19) o.srv = 1;
-  // zones, en secondes depuis l'atterrissage du lobby
-  const t0 = med(P.map(q => q.t)); if (j.z?.length) { o.z.push(j.z.slice(0, 9).map(z => [z[2], ro(z[0] - t0), ro(z[1] - t0)])); // place des équipes dans la zone quand elle se ferme : distance au centre / rayon
+  // zones, en secondes depuis l'atterrissage du lobby. Seulement les games complètes : dans une game enregistrée sur un PC, l'heure des zones est celle du serveur et celle des joueurs est celle du PC
+  const t0 = med(P.map(q => q.t)); if (j.z?.length && P.length > 19) { o.z.push(j.z.slice(0, 9).map(z => [z[2], ro(z[0] - t0), ro(z[1] - t0)])); // place des équipes dans la zone quand elle se ferme : distance au centre / rayon
     for (const [i, z] of j.z.slice(0, 7).entries()) { const [zx, zy] = XY(z[3], z[4]); for (const e of eq) { const D = e.m.filter(q => q.f).map(q => { let b = null; for (let a = 0; a < q.f.length; a += 3) { const t = q.f[a] + q.t; if (Math.abs(t - z[1]) <= 9) b = XY(q.f[a + 1] * 100, q.f[a + 2] * 100); } return b; }).filter(Boolean); if (D.length) { const x = D.reduce((a, d) => a + d[0], 0) / D.length, y = D.reduce((a, d) => a + d[1], 0) / D.length; o.pos.push([i, r1(Math.hypot(x - zx, y - zy) * M / z[2] * 10), Math.min(...e.m.map(q => q.p)) <= Math.max(3, de * .2) ? 1 : 0]); } } } }
   return o;
 }
@@ -36,6 +37,6 @@ export const nu = a => { const { G, gp, ...o } = a; return o; };
 export function publie(a, K, T, k, PH, centres) {
   const M = 1 / T.s / 100, cote = COTE[k] || 4, nb = Math.ceil(2048 * M / cote), rle = []; let v = 0, n = 0; const cl = c => c >= 4 ? 3 : c >= 2 ? 2 : c ? 1 : 0; for (let i = 0; i < nb * nb; i++) { const c = cl(a.cel[i] || 0); if (c === v) n++; else { rle.push(n * 4 + v); v = c; n = 1; } } rle.push(n * 4 + v);
   const ch = K.map(q => [r1(q[0]), r1(q[1]), q[4] == null ? null : ro(q[4] / 100), q[2], 0, 0]), pris = new Map(ch.map((c, i) => [i, c])); for (const c of a.ch) { let b = null, m = 1.3; for (const q of pris.values()) { const d = Math.hypot(q[0] - c[0], q[1] - c[1]); if (d < m && (q[3] === 1) === (c[3] === 1) && (q[2] == null || Math.abs(q[2] - c[2]) < 2)) { m = d; b = q; } } if (b) { b[4] += c[4]; b[5] += c[5]; if (b[2] == null) b[2] = c[2]; } }
-  const ph = PH.slice(0, 8).map((R, i) => { const L = a.z.map(z => z[i]).filter(z => z && z[0] === R); return L.length ? [R, ro(med(L.map(z => z[1]))), ro(med(L.map(z => z[2]))), L.length] : [R, null, null, 0]; }), pos = [0, 1, 2, 3, 4, 5, 6].map(i => { const L = a.pos.filter(p => p[0] === i), b = L.filter(p => p[2]).map(p => p[1] / 10), c = L.filter(p => !p[2]).map(p => p[1] / 10); return [b.length, b.length ? r1(med(b)) : null, c.length, c.length ? r1(med(c)) : null]; });
+  const ph = horaire(k, a.z).ph.slice(0, 8), pos = [0, 1, 2, 3, 4, 5, 6].map(i => { const L = a.pos.filter(p => p[0] === i), b = L.filter(p => p[2]).map(p => p[1] / 10), c = L.filter(p => !p[2]).map(p => p[1] / 10); return [b.length, b.length ? r1(med(b)) : null, c.length, c.length ? r1(med(c)) : null]; });
   return { ng: a.ids.length, gs: Math.max(1, a.srv), ry: a.ry.length > 7 ? [...a.ry].sort((x, y) => x - y)[a.ry.length >> 2] : null, cote, nb, cel: rle, ch, eq: a.eq, ph, pos, z: centres };
 }

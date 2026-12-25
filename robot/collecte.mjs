@@ -30,6 +30,18 @@ export async function classements(TT, { J, attends, garde, now, seuils, cups, di
   }
 }
 
+// Reload n'a presque jamais de finale à lobby fermé : le top 30 du classement la remplace. On garde ses équipes et leurs games.
+export async function top30(TT, { J, attends, garde, now, seuils, dit }) {
+  for (const t of TT) for (const w of t.eventWindows || []) { const o = seuils[w.eventWindowId]; if (!o?.top || o.t30 || T(w.endTime) < now - 26 * JOUR || !lieu(w)) continue; dit(`Top 30 de ${w.eventWindowId}`);
+    try { await attends(900); const en = (await J(page(w, 0))).leaderboard?.entries || []; if (en.length < 30) continue; o.t30 = en.slice(0, 30).map(e => ({ r: e.rank, p: e.pointsEarned, j: e.players.map(p => [p.accountId, p.username]), g: (e.sessionHistory || []).filter(g => sid.test(g.sessionId)).map(g => [g.sessionId, st(g, 'PLACEMENT_STAT_INDEX')]) })); garde(); } catch (e) { dit(`  ignoré pour cette fois : ${e.message}`); } }
+}
+// les games à lire pour voir tout le top 30 avec le moins de lectures : à chaque fois, celle qui montre le plus d'équipes encore jamais vues
+export function couvre(L, lue = () => false, perdue = () => false, fois = 3) {
+  const G = {}, vu = L.map(() => 0), R = []; L.forEach((t, i) => t.g.forEach(([id, p]) => (G[id] ??= []).push([i, p > 0 && p < 11 ? 1 : .6]))); for (const id in G) if (perdue(id)) delete G[id]; else if (lue(id)) { for (const [i] of G[id]) vu[i]++; delete G[id]; }
+  for (let f = 1; f <= fois; f++) for (; ;) { let b = null, m = 0; for (const id in G) { const s = G[id].reduce((a, [i, w]) => a + (vu[i] < f ? w : 0), 0); if (s > m) { m = s; b = id; } } if (!b) break; for (const [i] of G[b]) vu[i]++; delete G[b]; R.push([b, f]); }
+  return R;
+}
+
 // nos cups : je cherche nos comptes dans les 10 000 premières teams
 export async function nosCups(TT, { J, attends, garde, now, mes, joueurs, dit }) {
   const nous = new Set(joueurs.map(j => j.id.toLowerCase()));

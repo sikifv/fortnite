@@ -40,8 +40,8 @@
   // conteneurs vus dans toutes les games -> un seul par objet, à la position la plus souvent observée ([x, y, type, games])
   function base(J, T, deja = []) {
     const K = deja.map(k => [...k]), G = {}, cle = (x, y) => (x / 4 | 0) + ',' + (y / 4 | 0), met = (k, i) => (G[cle(k[0], k[1])] ??= []).push(i), V = {}; K.forEach(met); for (const j of J) for (const c of j.c) (V[c.i] ??= []).push(c);
-    for (const i in V) { let b = []; for (const c of V[i]) { const g = V[i].filter(d => dist(c.p, d.p) < 300); if (g.length > b.length) b = g; } const p = [0, 1, 2].map(a => med(b.map(c => c.p[a]))), [x, y] = XY(T, p[0], p[1]); let h = -1; for (let a = -1; a < 2; a++) for (let e = -1; e < 2; e++) for (const n of G[cle(x + a * 4, y + e * 4)] || []) if (Math.hypot(K[n][0] - x, K[n][1] - y) < .8 && (K[n][4] == null || Math.abs(K[n][4] - p[2]) < 120)) h = n; if (h < 0) { h = K.push([x, y, b[0].k, 0, p[2]]) - 1; met(K[h], h); } K[h][3] += b.length; }
-    return K;
+    for (const i in V) { let b = []; for (const c of V[i]) { const g = V[i].filter(d => dist(c.p, d.p) < 300); if (g.length > b.length) b = g; } const p = [0, 1, 2].map(a => med(b.map(c => c.p[a]))), [x, y] = XY(T, p[0], p[1]); let h = -1; for (let a = -1; a < 2; a++) for (let e = -1; e < 2; e++) for (const n of G[cle(x + a * 4, y + e * 4)] || []) if (K[n][5] !== 'c' && Math.hypot(K[n][0] - x, K[n][1] - y) < .8 && (K[n][4] == null || Math.abs(K[n][4] - p[2]) < 120)) h = n; if (h < 0) { h = K.push([x, y, b[0].k, 0, p[2]]) - 1; met(K[h], h); } K[h][3] += b.length; }
+    return K.filter(k => k[5] !== 'c' || !K.some(q => q[5] !== 'c' && q[2] !== 1 && Math.hypot(q[0] - k[0], q[1] - k[1]) < 3)); // posé d'après une capture : dès qu'une game l'ouvre, la position exacte prend la place
   }
   // objets de décor : on sait quand, pas où. Le même objet touché dans 3 games ou plus : le seul endroit où il y avait un joueur à chaque fois.
   function croise(J, min = 3, R0 = 45, exact = null) {
@@ -55,6 +55,7 @@
   function decor(J, T, deja = []) {
     const M = {}, D = deja.map(d => ({ x: d[0], y: d[1], k: d[2], i: d[3] })), vus = new Set(D.map(d => d.i)), met = o => { if (o.k === 'peche' ? !D.some(d => d.k === o.k && Math.hypot(d.x - o.x, d.y - o.y) < 1) : !vus.has(o.i)) { vus.add(o.i); D.push(o); } }; for (const j of J) for (const o of j.o || []) if (o.p) (M[o.i] ??= { k: o.k, v: [] }).v.push(o.p);
     for (const i in M) { const c = [0, 1].map(a => med(M[i].v.map(p => p[a]))); const [x, y] = XY(T, c[0], c[1]); met({ i, k: M[i].k, x, y }); }
+    for (const j of J) for (const p of j.vm || []) { const [x, y] = XY(T, p[0], p[1]); if (!D.some(d => d.k === 'vente' && Math.hypot(d.x - x, d.y - y) < 2)) D.push({ k: 'vente', x, y }); }
     for (const o of croise(J, 3, 45, new Set(Object.keys(M)))) { const [x, y] = XY(T, o.p[0], o.p[1]); met({ i: o.i, k: o.k, x, y }); } return D;
   }
   // où chaque équipe se pose et ce qu'elle devient. L : [game, n° de game]. Une ligne = [n°, place, secondes en vie, éliminations, coffres en 2 min, noms, positions]

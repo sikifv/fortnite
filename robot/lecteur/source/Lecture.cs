@@ -12,6 +12,7 @@ class Lecteur() : ReplayReader(null, ParseMode.Full) {
   static string Type(string n) => n.Contains("SilkyBingo") ? "baril" : n.Contains("SilkyTanker") ? "camion" : n.Contains("SilkyDino") || n.Contains("SlurpSilo") || n.Contains("SlurpTank") ? "cuve" : n.Contains("Outdoor_Campfire") ? "feu" : n.Contains("FoodBox_Produce") ? "fruit" : null;
   protected override void OnChannelOpened(uint i, NetworkGUID? a) {
     base.OnChannelOpened(i, a); var c = Channels[i]?.Actor; var n = N(c?.Archetype?.Value); if (n != "" && !n.StartsWith("PBWA") && !n.StartsWith("FortPickup")) E($"OUV\t{t:F2}\t{i}\t{a?.Value}\t{n.Replace("Default__", "")}\t{V(c?.Location)}");
+    if (n.Contains("StationProp_VendingMachine") && c?.Location is { } vm) E($"VENTE\t{V(vm)}");
     if (n.Contains("FlopperSpawn_Default") && c?.Location is { } fl) E($"PECHE\t{V(fl)}");
     var m = N(a?.Value); if (m != "" && t > 62 && Type(m) is { } k && objets.Add(m)) E($"OBJ\t{t:F2}\t{k}\t{m}"); }
   public override bool ReceiveProperties(FBitArchive ar, NetFieldExportGroup g, uint i, out INetFieldExportGroup e, bool b = true, bool d = false) {

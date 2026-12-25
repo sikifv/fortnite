@@ -63,7 +63,7 @@
       return Object.values(E).map(m => { const I = m.map(q => q.q), vie = m.map(q => S[q.c.toLowerCase().slice(0, 12)]?.du ?? (q.r.at(-3) < 170 ? q.r.at(-3) : 999)); return [n, Math.min(...m.map(q => q.p)), Math.round(Math.max(...vie)), m.reduce((a, q) => a + q.k, 0), j.c.filter(c => c.k !== 1 && I.includes(c.q) && c.t <= m[I.indexOf(c.q)].t + 120).length, m.map(q => q.n), m.flatMap(q => XY(T, q.l[0], q.l[1]).map(Math.round))]; }).sort((a, b) => a[1] - b[1]); });
   }
   // pour le bot de gameplan : ce que fait chaque équipe, combien d'équipes elle a en face au drop, et ce que ça donne. L : [game, n°], rc : distance d'un contest, ray : taille d'un spot (m)
-  function plans(L, T, rc, ray) {
+  function plans(L, T, rc, ray, fin = new Set()) {
     const M = 1 / T.s / 100, P = [], tous = [], arr = Math.round; for (const [j, n] of L) {
       const S = {}, E = {}; for (const x of j.s || []) S[x.c.toLowerCase().slice(0, 12)] = x.s; for (const q of j.j) if (q.l) (E[q.e] ??= []).push(q); const eq = Object.values(E).map(m => { m.sort((a, b) => a.t - b.t); return { m, S: m.map(q => XY(T, q.l[0], q.l[1])) }; }), de = Math.max(...j.j.map(q => q.p));
       for (const e of eq) { const { m } = e, t0 = m[0].t, I = m.map(q => q.q), adv = eq.filter(o => o !== e && o.S.some(a => e.S.some(b => Math.hypot(a[0] - b[0], a[1] - b[1]) * M < rc))), vie = m.map(q => { const d = S[q.c.toLowerCase().slice(0, 12)]?.du; return d != null ? d : q.r.at(-3) < 170 ? q.r.at(-3) : 999; });
@@ -77,7 +77,7 @@
           ...(long.f ? { ro: simp(tr.filter(z => z[0] >= 150), 2.5) } : {}), ...(j.z?.length ? { z: j.z.slice(0, 9).map(z => [arr(z[0] - t0), arr(z[1] - t0), z[2], ...XY(T, z[3], z[4]).map(arr)]) } : {}), ...(j.x ? { kt: j.x.filter(x => I.includes(x[2]) && !I.includes(x[1])).map(x => arr(x[0] - t0)), mt: j.x.filter(x => I.includes(x[1])).map(x => arr(x[0] - t0)) } : {}) }); } }
     const pc = o => o.de > 1 ? (o.p - 1) / (o.de - 1) : 0, med2 = L => L.length ? r1(med(L)) : null, st = [0, 1, 2, 3].map(n => { const G = tous.filter(o => n < 3 ? o.nc === n : o.nc > 2); return [G.length, G.filter(o => o.d < 180).length, G.length ? r1(G.reduce((a, o) => a + o.p, 0) / G.length) : null]; });
     const cm = f => { const G = tous.filter(o => o.nc > 0 && (o.d < 180) === f); return [G.length, med2(G.map(o => o.e)), med2(G.map(o => o.t1).filter(t => t != null)), med2(G.map(o => o.c45))]; };
-    return { st, vif: cm(false), mort: cm(true), P: P.filter(o => pc(o) <= .55 || o.nc && o.d > 180).sort((a, b) => pc(a) - pc(b)).slice(0, 320) };
+    return { st, vif: cm(false), mort: cm(true), P: P.filter(o => fin.has(o.g) || pc(o) <= .55 || o.nc && o.d > 180).sort((a, b) => fin.has(b.g) - fin.has(a.g) || pc(a) - pc(b)).slice(0, 420) };
   }
   R.Analyse = { XY, drops, plans, decor, repare, equipes, finale, base, croise };
 })(typeof window === 'undefined' ? globalThis : window);

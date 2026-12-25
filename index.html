@@ -1042,11 +1042,11 @@ function filtres() {
 }
 const calque = () => !fond() && COF[E.m];
 // une route : traits droits d'une étape à l'autre, la tête de flèche au milieu de chacun
-// le vrai trajet : une ligne arrondie qui passe par tous les virages, une flèche tous les 95 px
+// le vrai trajet : une ligne arrondie qui passe par tous les virages, une flèche tous les 230 px
 function trajetR(L, c, ep) {
   if (L.length < 2) return; g.lineCap = g.lineJoin = 'round'; g.setLineDash([]); const trace = () => { g.beginPath(); g.moveTo(L[0].x, L[0].y); for (let i = 1; i < L.length - 1; i++) g.quadraticCurveTo(L[i].x, L[i].y, (L[i].x + L[i + 1].x) / 2, (L[i].y + L[i + 1].y) / 2); g.lineTo(L.at(-1).x, L.at(-1).y); };
   trace(); g.strokeStyle = '#000000a8'; g.lineWidth = ep + 3; g.stroke(); trace(); g.strokeStyle = c; g.lineWidth = ep; g.stroke();
-  let reste = 48; for (let i = 1; i < L.length; i++) { const a = L[i - 1], b = L[i], d = Math.hypot(b.x - a.x, b.y - a.y); while (reste < d) { const k = reste / d; if (d > 16) pointeR(a.x + (b.x - a.x) * k, a.y + (b.y - a.y) * k, Math.atan2(b.y - a.y, b.x - a.x), 10, c); reste += 95; } reste -= d; if (reste < 6) reste = 6; }
+  let reste = 80; for (let i = 1; i < L.length; i++) { const a = L[i - 1], b = L[i], d = Math.hypot(b.x - a.x, b.y - a.y); while (reste < d) { const k = reste / d; if (d > 16) pointeR(a.x + (b.x - a.x) * k, a.y + (b.y - a.y) * k, Math.atan2(b.y - a.y, b.x - a.x), 10, c); reste += 230; } reste -= d; if (reste < 6) reste = 6; }
 }
 function pointeR(x, y, w, t, c) { const co = Math.cos(w), si = Math.sin(w), P = (u, v) => [x + u * co - v * si, y + u * si + v * co]; g.beginPath(); g.moveTo(...P(t, 0)); g.lineTo(...P(-t * .8, t * .85)); g.lineTo(...P(-t * .35, 0)); g.lineTo(...P(-t * .8, -t * .85)); g.closePath(); g.lineWidth = 4; g.strokeStyle = '#000'; g.stroke(); g.fillStyle = c; g.fill(); }
 function route(p, c, ep, poi) {

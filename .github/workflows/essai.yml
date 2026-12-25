@@ -8,17 +8,9 @@ jobs:
   e:
     runs-on: ubuntu-latest
     steps:
-      - run: |
-          U='siki-data-app (https://github.com/sikifv/fortnite; lecture une fois par jour)'
-          for p in Thunder_Shotgun Striker_AR Morphite_Mammoth_Pistol; do sleep 2; curl -s -A "$U" -o $p.html "https://fortnite.weirdgloop.org/w/$p"; done
-          python3 - <<'P'
-          import re,html
-          for f in ['Thunder_Shotgun','Striker_AR','Morphite_Mammoth_Pistol']:
-              t=open(f+'.html').read(); print('=====',f)
-              print([ (m.start(),m.group(1)) for m in re.finditer(r'data-title="([^"]*)"',t)][:60])
-              print([ (m.start(),m.group(2)) for m in re.finditer(r'<h([234]) id="([^"]*)"',t)][:40])
-              T=[(m.start(),m.group(0)) for m in re.finditer(r'<table.*?</table>',t,flags=re.S)]
-              print(len(T))
-              for i,(a,x) in enumerate(T[:4]):
-                  s=re.sub(r'<td[^>]*>|<th[^>]*>',' | ',x); s=re.sub(r'</tr>','\n',s); s=html.unescape(re.sub(r'<[^>]+>','',s)); print('--t',i,a,re.sub(r'\n\s*\n+','\n',s)[:900])
-          P
+      - uses: actions/checkout@v4
+      - run: node essai.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: p
+          path: p.json

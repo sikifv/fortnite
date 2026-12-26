@@ -10,7 +10,7 @@ export function quelleCarte(j, POI) {
   if (/_Terrain/.test(j.map || '')) return null; // nouvelle map : à caler avant de l'afficher
   if (/Tournament_FN_|Showdown_CTS|Habanero(Solo|Duo|Trio|Squad)|Playlist_Default(Solo|Duo|Trio|Squad)/.test(t)) return 'br'; if (!/RE_|Berry|Blast|Reload|Punch|Piper/i.test(t)) return null;
   // map Reload inconnue : celle dont les villes collent le mieux aux atterrissages, si l'écart est net
-  const L = j.j.map(q => q.l).filter(Boolean); if (L.length < 20) return null; const N = Object.keys(CALAGE).filter(k => k !== 'br' && POI[k]).map(k => { const { a, s } = CALAGE[k]; return [k, L.reduce((m, p) => { const x = a[0] * p[0] + a[1] * p[1] + a[2], y = a[3] * p[0] + a[4] * p[1] + a[5]; return m + Math.min(...POI[k].map(q => Math.hypot(q.x - x, q.y - y))) / s; }, 0) / L.length]; }).sort((u, v) => u[1] - v[1]); return N[0][1] < N[1][1] * .8 ? N[0][0] : null;
+  const L = j.j.map(q => q.l).filter(Boolean); if (L.length < 20) return null; const N = Object.keys(CALAGE).filter(k => k !== 'br' && POI[k]).map(k => { const { a, s } = CALAGE[k]; return [k, L.reduce((m, p) => { const x = a[0] * p[0] + a[1] * p[1] + a[2], y = a[3] * p[0] + a[4] * p[1] + a[5]; return m + Math.min(...POI[k].map(q => Math.hypot(q.x - x, q.y - y))) / s; }, 0) / L.length]; }).sort((u, v) => u[1] - v[1]); j.sc = N.slice(0, 3).map(q => q[0] + ' ' + Math.round(q[1] / 100)).join(', '); return N[0][1] < N[1][1] * .8 ? N[0][0] : null;
 }
 
 // Les villes officielles, relevées par le robot : une ville ajoutée ou déplacée par une mise à jour arrive toute seule sur nos maps, une ville retirée en sort. Pour celles qu'on a déjà, on garde la place exacte du nom sur la map du jeu

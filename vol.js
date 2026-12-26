@@ -1,7 +1,7 @@
 // Moteur de vol. Tout est en mètres et secondes. Vitesses mesurées sur replays (build 44).
 const VOL = {
   bus: 75, altBus: 798.5, ouvre: 100, g: 28,
-  vh: 18,                    // vitesse au sol maximale, en piqué comme sous planeur
+  vh: 18.1,                  // vitesse au sol maximale, en piqué comme sous planeur. Recalée sur 99 drops de la finale du 20/12 : le calcul tombe à 0,15 s des plus rapides
   piquePlat: 43.8, piqueLong: 36.5, // piqueLong : piqué le plus à plat, mesuré sur un drop filmé le 23/12
    piqueDroit: 60, courbe: 0.0414,
   planeur: 5, freinA: 7.2, freinB: 2.39, attente: 2,

@@ -13,9 +13,16 @@ export function calendrier(TT, now) {
   return L.sort((a, b) => a.d.localeCompare(b.d));
 }
 
+// Les stats d'une cup, pour la page Statistiques : le top 50, avec place, éliminations et temps en vie à chaque game. Gardées 30 jours
+const fiche = en => en.slice(0, 50).map(e => [e.rank, e.pointsEarned, (e.players || []).map(p => [p.accountId.toLowerCase().slice(0, 12), p.username]), (e.sessionHistory || []).filter(g => sid.test(g.sessionId)).map(g => [g.sessionId, st(g, 'PLACEMENT_STAT_INDEX'), st(g, 'TEAM_ELIMS_STAT_INDEX'), Math.round(st(g, 'TIME_ALIVE_STAT'))])]);
+export async function fiches(TT, { J, attends, garde, now, seuils, dit }) { // relue une fois le lendemain : les points bougent quand Epic retire des tricheurs
+  let vu = 0; for (const o of Object.values(seuils)) if (T(o.f) < now - 30 * JOUR) { delete o.cl; delete o.clT; } for (const t of TT) for (const w of t.eventWindows || []) { const o = seuils[w.eventWindowId], fin = T(w.endTime); if (!o || fin < now - 30 * JOUR || !lieu(w) || o.cl && (o.clT > fin + 20 * 36e5 || now < fin + 20 * 36e5)) continue;
+    try { await attends(800); const en = (await J(page(w, 0))).leaderboard?.entries || []; if (!en.length) continue; if (!vu++) dit(`Stats dispo par game : ${Object.keys(en[0].sessionHistory?.[0]?.trackedStats || {}).join(' ')}`); o.cl = fiche(en); o.clT = now; garde(); } catch (e) { dit(`  stats de ${w.eventWindowId} ignorées pour cette fois : ${e.message}`); } }
+  if (vu) dit(`Stats de ${vu} cups relevées`);
+}
 export async function classements(TT, { J, attends, garde, now, seuils, cups, dit }) {
   for (const t of TT) for (const w of t.eventWindows || []) {
-    const id = w.eventWindowId, fin = T(w.endTime); if (exclue(id) || exclue(t.eventId) || seuils[id] || fin > now - 40 * 6e4 || fin < now - 26 * JOUR || !lieu(w)) continue; dit(`Classement de ${id}`);
+    const id = w.eventWindowId, fin = T(w.endTime); if (exclue(id) || exclue(t.eventId) || seuils[id] || fin > now - 40 * 6e4 || fin < now - 30 * JOUR || !lieu(w)) continue; dit(`Classement de ${id}`);
     let lb; try { await attends(700); lb = (await J(page(w, 0))).leaderboard; } catch (e) { dit(`  ignoré pour cette fois : ${e.message}`); continue; } const en = lb?.entries || []; if (!en.length) continue;
     const q = qualifies(w), o = { ev: t.eventId, n: titre(t), n2: t.displayData?.titleLine2 || null, d: w.beginTime, f: w.endTime, g: w.matchCap || null, pl: w.playlistId || '', r: w.round ?? null, q, s: {}, win: en[0].players.map(p => p.username), pts: en[0].pointsEarned }, P = { 0: en }; let rate = 0;
     for (const r of [...new Set([q, 100, 250, 500, 1000, 2000].filter(Boolean))]) { const p = (r - 1) / 100 | 0; if (p >= (lb.totalPages || 1)) continue; try { if (!P[p]) { await attends(700); P[p] = (await J(page(w, p))).leaderboard.entries; } } catch { rate = 1; break; } const e = P[p][(r - 1) % 100]; if (e) o.s[r] = e.pointsEarned; }
@@ -62,6 +69,6 @@ export function changements(avant, apres, now) {
 }
 // les maps elles-mêmes : villes ajoutées ou retirées
 export function changeCartes(etat, maps, now) {
-  const N = [], S = {}; for (const m of maps || []) { const v = [...new Set((m.pois || []).map(p => p.name).filter(Boolean))].sort(); if (!v.length) continue; S[m.id] = { n: m.mode, v }; const a = etat[m.id]; if (!a) continue; const plus = v.filter(x => !a.v.includes(x)), moins = a.v.filter(x => !v.includes(x)); if (plus.length || moins.length) N.push({ t: new Date(now).toISOString(), k: 'map', id: m.id, n: m.mode, plus, moins }); }
+  const N = [], S = {}; for (const m of maps || []) { const v = [...new Set((m.pois || []).map(p => p.name).filter(Boolean))].sort(); if (!v.length) continue; S[m.id] = { n: m.mode, v, p: (m.pois || []).filter(p => p.name && p.location).map(p => [p.name, Math.round(p.location.x), Math.round(p.location.y)]), c: Object.keys((m.pois || [])[0] || {}).join(' ') }; const a = etat[m.id]; if (!a) continue; const plus = v.filter(x => !a.v.includes(x)), moins = a.v.filter(x => !v.includes(x)); if (plus.length || moins.length) N.push({ t: new Date(now).toISOString(), k: 'map', id: m.id, n: m.mode, plus, moins }); }
   return { N, S: Object.keys(S).length ? { ...etat, ...S } : etat };
 }

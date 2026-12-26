@@ -12,3 +12,11 @@ export function quelleCarte(j, POI) {
   // map Reload inconnue : celle dont les villes collent le mieux aux atterrissages, si l'écart est net
   const L = j.j.map(q => q.l).filter(Boolean); if (L.length < 20) return null; const N = Object.keys(CALAGE).filter(k => k !== 'br' && POI[k]).map(k => { const { a, s } = CALAGE[k]; return [k, L.reduce((m, p) => { const x = a[0] * p[0] + a[1] * p[1] + a[2], y = a[3] * p[0] + a[4] * p[1] + a[5]; return m + Math.min(...POI[k].map(q => Math.hypot(q.x - x, q.y - y))) / s; }, 0) / L.length]; }).sort((u, v) => u[1] - v[1]); return N[0][1] < N[1][1] * .8 ? N[0][0] : null;
 }
+
+// Les villes officielles, relevées par le robot : une ville ajoutée ou déplacée par une mise à jour arrive toute seule sur nos maps, une ville retirée en sort. Pour celles qu'on a déjà, on garde la place exacte du nom sur la map du jeu
+const IDC = { br: 'br', oasis: 'reload-oasis', venture: 'reload', slurp: 'reload-slurp', squid: 'reload-timberstake', nitemare: 'reload-sourspawn', surf: 'reload-surfcity', elite: 'reload-elitestronghold', springfield: 'reload-springfield' }, net = n => n.normalize('NFD').toLowerCase().replace(/[^a-z0-9]/g, '');
+export function villesDe(base, cartes) {
+  const o = {}; for (const k in base) { const T = CALAGE[k], B = base[k], O = (cartes[IDC[k]]?.p || []).filter(q => /^(POI|Generic)\./.test(q[3] || '')).map(([n, X, Y]) => ({ n, x: T ? T.a[0] * X + T.a[1] * Y + T.a[2] : 0, y: T ? T.a[3] * X + T.a[4] * Y + T.a[5] : 0 })); o[k] = B; if (!T || O.length < 5 || O.length > B.length + 3) continue;
+    const paires = O.map(q => [q, B.find(b => net(b.n) === net(q.n))]), bons = paires.filter(([q, b]) => b && Math.hypot(q.x - b.x, q.y - b.y) < 60); if (bons.length < Math.min(B.length, O.length) * .6) continue; // le calage de la map doit tomber juste avant de toucher à quoi que ce soit
+    o[k] = paires.map(([q, b]) => b && Math.hypot(q.x - b.x, q.y - b.y) < 90 ? b : { n: b?.n || q.n, x: Math.round(q.x * 10) / 10, y: Math.round(q.y * 10) / 10 }); } return o;
+}

@@ -387,7 +387,7 @@ public abstract class ReplayReader<T> where T : Replay, new()
         using var decrypted = DecryptBuffer(archive, info.Length);
         using var binaryArchive = Decompress(decrypted);
         while (!binaryArchive.AtEnd())
-        { if (++TraceW.N % 2000 == 0) TraceW.D($"paquet {TraceW.N} {binaryArchive.Position}");
+        { if (++TraceW.N % 2000 == 0) TraceW.D($"paquet {TraceW.N} {binaryArchive.Position}"); if (TraceW.N >= 200000) TraceW.D($"p {TraceW.N}");
             ReadDemoFrameIntoPlaybackPackets(binaryArchive);
         }
         replayDataIndex++;
@@ -628,7 +628,7 @@ public abstract class ReplayReader<T> where T : Replay, new()
     public virtual void ReadExternalData(FArchive archive)
     {
         while (true)
-        {
+        { if (TraceW.N >= 200000 && TraceW.On) TraceW.T("t1");
             var externalDataNumBits = archive.ReadIntPacked();
             if (externalDataNumBits == 0)
             {
@@ -877,7 +877,7 @@ public abstract class ReplayReader<T> where T : Replay, new()
 
         var @continue = true;
         while (@continue)
-        {
+        { if (TraceW.N >= 200000 && TraceW.On) TraceW.T("b0");
             if (archive.HasLevelStreamingFixes())
             {
                 // seenLevelIndex
@@ -1018,7 +1018,7 @@ public abstract class ReplayReader<T> where T : Replay, new()
 
         var numGUIDsRead = 0;
         while (numGUIDsRead < numGUIDsInBunch)
-        {
+        { if (TraceW.N >= 200000 && TraceW.On) TraceW.T("b1");
             InternalLoadObject(bitArchive, true);
             numGUIDsRead++;
         }
@@ -1305,7 +1305,7 @@ public abstract class ReplayReader<T> where T : Replay, new()
 
         //  Read chunks of actor content
         while (!bunch.Archive.AtEnd())
-        {
+        { if (TraceW.N >= 200000 && TraceW.On) TraceW.T("b2");
             var repObject = ReadContentBlockPayload(bunch, out var bObjectDeleted, out var bHasRepLayout, out var payload);
 
             // Infinite-loop guard (matches UE UActorChannel::ProcessBunch, which checks Bunch.IsError()
@@ -1398,7 +1398,7 @@ public abstract class ReplayReader<T> where T : Replay, new()
 
         // Read fields from stream
         while (ReadFieldHeaderAndPayload(archive, classNetCache, out var fieldCache, out var payload))
-        {
+        { if (TraceW.N >= 200000 && TraceW.On) TraceW.T("b3");
             if (payload is null)
             {
                 continue;
@@ -1723,7 +1723,7 @@ public abstract class ReplayReader<T> where T : Replay, new()
         var hasdata = false;
 
         while (true)
-        {
+        { if (TraceW.N >= 200000 && TraceW.On) TraceW.T("t0");
             var handle = archive.ReadIntPacked();
 
             if (handle == 0)
@@ -2031,7 +2031,7 @@ public abstract class ReplayReader<T> where T : Replay, new()
 
         //var rejectedChannels = new Dictionary<uint, uint>();
         while (!bitReader.AtEnd())
-        {
+        { if (TraceW.N >= 200000 && TraceW.On) TraceW.T("b4");
             // For demo backwards compatibility, old replays still have this bit
             if (bitReader.EngineNetworkVersion < EngineNetworkVersionHistory.HISTORY_ACKS_INCLUDED_IN_HEADER)
             {

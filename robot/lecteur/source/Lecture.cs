@@ -1,7 +1,7 @@
 using Unreal.Core; using FortniteReplayReader; using Unreal.Core.Models.Enums; using Unreal.Core.Models; using Unreal.Core.Contracts; using FortniteReplayReader.Models.NetFieldExports; using FortniteReplayReader.Models.NetFieldExports.Items; using FortniteReplayReader.Models.NetFieldExports.RPC; using FortniteReplayReader.Models.NetFieldExports.Builds; using static System.FormattableString;
 // Lit un replay serveur et garde les évènements utiles, dans l'ordre
 class Lecteur() : ReplayReader(null, ParseMode.Full) {
-  public List<string[]> S = new(); float t; public double T0 = -1; Dictionary<uint, float> vu = new(); Dictionary<uint, uint> arme = new(); HashSet<string> ouverts = new(), pris = new(), objets = new(); HashSet<uint> poses = new();
+  public List<string[]> S = new(); HashSet<uint> vus = new(); HashSet<uint> larg = new(); float t; public double T0 = -1; Dictionary<uint, float> vu = new(); Dictionary<uint, uint> arme = new(); HashSet<string> ouverts = new(), pris = new(), objets = new(); HashSet<uint> poses = new();
   void E(FormattableString s) => S.Add(Invariant(s).Split('\t'));
   string N(uint? g) => g is uint u && _netGuidCache.NetGuidToPathName.TryGetValue(u, out var s) ? s : "";
   static string V(FVector v) => v is null ? "" : Invariant($"{v.X:F0},{v.Y:F0},{v.Z:F0}");
@@ -29,9 +29,15 @@ class Lecteur() : ReplayReader(null, ParseMode.Full) {
       case PlayerBuild pb: if (pb.TeamIndex is int ti && poses.Add(id) && System.Text.RegularExpressions.Regex.IsMatch(N(Channels[i]?.Actor?.Archetype?.Value), "PBWA_[A-Z]1_(Solid|Floor|StairW|RoofC)_C") && Channels[i]?.Actor?.Location is { } pl) E($"POSE\t{t:F2}\t{ti}\t{V(pl)}"); break;
       case FortPlayerState q2: if ((q2.PlayerID ?? (int?)q2.PlayerId) is int pid) E($"JOU\t{id}\t{pid}"); break;
       case BaseContainer c: if (c.bAlreadySearched == true && ouverts.Add(N(id))) E($"CON\t{t:F2}\t{i}\t{N(id)}\t{g.PathName}"); break;
-      case FortPickup f: if (f.ItemDefinition is not null) E($"LOOT\t{t:F2}\t{id}\t{f.ItemDefinition.Name ?? N(f.ItemDefinition.Value)}\t{f.Count}\t{V(f.LootInitialPosition)}\t{f.bTossedFromContainer}\t{V(Channels[i]?.Actor?.Location)}\t"); break; }
+      case FortniteReplayReader.Models.NetFieldExports.Weapons.BaseWeapon aw: if (aw.WeaponData is not null && (aw.WeaponData.Name ?? N(aw.WeaponData.Value)) is { Length: > 0 } wn) E($"WID\t{t:F2}\t{id}\t{wn}"); break;
+      case SupplyDrop sd: if (sd.Opened && larg.Add(id)) E($"LARG\t{t:F2}\t{V(sd.LandingLocation ?? Channels[i]?.Actor?.Location)}"); break;
+      case FortPickup f: if (f.ItemDefinition is not null && vus.Add(id)) { var ob = f.ItemDefinition.Name ?? N(f.ItemDefinition.Value); // premier passage de l'objet : au sol dès le début, lâché par un joueur éliminé, ou tombé d'un largage
+          if (f.bTossedFromContainer == true && f.bServerStoppedSimulation == true && f.FlyTime is null or 0 && t < 90) E($"SOL\t{t:F2}\t{ob}\t{V(Channels[i]?.Actor?.Location)}");
+          else if (f.bTossedFromContainer != true && f.ItemOwner is null or 0 && $"{(int)f.TossState}" == "1") E($"LACHE\t{t:F2}\t{(f.PawnWhoDroppedPickup is null or 0 ? "" : $"{f.PawnWhoDroppedPickup}")}\t{ob}\t{f.Count}\t{V(Channels[i]?.Actor?.Location)}"); }
+        if (f.ItemDefinition is not null) E($"LOOT\t{t:F2}\t{id}\t{f.ItemDefinition.Name ?? N(f.ItemDefinition.Value)}\t{f.Count}\t{V(f.LootInitialPosition)}\t{f.bTossedFromContainer}\t{V(Channels[i]?.Actor?.Location)}\t"); break; }
     return k; } }
 [Unreal.Core.Attributes.NetFieldExportGroup("/Game/Building/ActorBlueprints/Containers/AlwaysSpawn_NormalChest.AlwaysSpawn_NormalChest_C", minimalParseMode: ParseMode.Full)] public class CoffreSur : BaseContainer { }
 [Unreal.Core.Attributes.NetFieldExportGroup("/Game/Building/ActorBlueprints/Containers/AlwaysSpawn_RareChest.AlwaysSpawn_RareChest_C", minimalParseMode: ParseMode.Full)] public class CoffreRare : BaseContainer { }
 [Unreal.Core.Attributes.NetFieldExportGroup("/Game/Building/ActorBlueprints/Containers/Tiered_Chest_Sunflower.Tiered_Chest_Sunflower_C", minimalParseMode: ParseMode.Full)] public class CoffreReload : BaseContainer { }
+[Unreal.Core.Attributes.NetFieldExportGroup("/ArmeGenerique", minimalParseMode: ParseMode.Full)] public class ArmeGenerique : FortniteReplayReader.Models.NetFieldExports.Weapons.BaseWeapon { }
 [Unreal.Core.Attributes.NetFieldExportGroup("/Vega/Environment/Scripted/ChrisK/LLama/Vega_AthenaSupplyDrop_Llama_Scripted.Vega_AthenaSupplyDrop_Llama_Scripted_C", minimalParseMode: ParseMode.Full)] public class LamaVega : SupplyDropLlama { }

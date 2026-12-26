@@ -1100,7 +1100,7 @@ function menu() {
   if (V) { $('contenu').innerHTML = `<header><h1>${V[0]}</h1></header><div class="col"><p class="s">${V[1]} Aucune donnée pour l'instant.</p><h2>Ce que tu trouveras ici</h2><div class="lignes">${V[2].map(t => `<div>${t}</div>`).join('')}</div></div>`; return; }
   $('contenu').innerHTML = pageAc(); lanceAc();
 }
-let derP = ''; function affiche() { const av = etatB(); affiche1(); coulisse(av); }
+let derP = ''; function affiche() { document.documentElement.dataset.vue = E.vue; const av = etatB(); affiche1(); coulisse(av); }
 function affiche1() {
   const ici = E.vue === 'plan' ? E.m : ''; if (derP !== ici) { if (derP && E[derP]) { rangeP(derP); sauve(); } derP = ici; }
   menu(); if ($('scene').hidden) return;

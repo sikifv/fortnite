@@ -37,9 +37,9 @@ int main(){const int W=1600*S,HH=460*S,Z=1700;vector<f> im(W*HH*4,0.f);
     f lu=max(0.f,nx*-.70f+ny*.42f-nz*.58f); // le soleil couche derrière à gauche : faces gauches claires, faces droites bleues
     f pe=1-ny,alt=H/220;f nei=pe*1.05f-.34f*fb(x*.022f,z*.022f+H*.018f,l.s+70,3)-.14f*rg(x*.02f,H*.035f,l.s+77,3)-alt*.05f;nei-=.10f*lis(.62f,.80f,fb(x*.055f+H*.012f,H*.012f,l.s+81,3));f roc=lis(.375f,.40f,nei);roc*=1-.8f*lis(.60f,.66f,fb(x*.03f+z*.01f,H*.11f+x*.02f,l.s+85,3));
     f to=lu*1.05f+(fb(x*.02f,z*.03f,l.s+90,2)-.5f)*.16f;f n1=lis(.24f,.27f,to),n2=lis(.44f,.47f,to),n3=lis(.66f,.69f,to);
-    f sh[4][3]={{.200f,.392f,.580f},{.376f,.592f,.769f},{.667f,.820f,.925f},{.914f,.965f,.992f}},ro[3][3]={{.105f,.243f,.392f},{.176f,.345f,.514f},{.318f,.506f,.667f}};f c[3];
-    for(int k=0;k<3;k++){f s=sh[0][k]+(sh[1][k]-sh[0][k])*n1+(sh[2][k]-sh[1][k])*n2+(sh[3][k]-sh[2][k])*n3,r=ro[0][k]+(ro[1][k]-ro[0][k])*n1+(ro[2][k]-ro[1][k])*n2;c[k]=s+(r-s)*roc;}
-    f hz[3]={.196f,.435f,.639f};f ba=max(0.f,1-(H)/ (l.haze>.3f?120.f:70.f));f m=min(1.f,l.haze+ba*ba*(l.haze>.3f?.5f:.55f));for(int k=0;k<3;k++)c[k]+=(hz[k]-c[k])*m;
+    f sh[4][3]={{.200f,.392f,.580f},{.376f,.592f,.769f},{.667f,.820f,.925f},{.914f,.965f,.992f}},ro[3][3]={{.105f,.243f,.392f},{.176f,.345f,.514f},{.318f,.506f,.667f}};f c[3];const f sw[4][3]={{.255f,.300f,.545f},{.520f,.430f,.690f},{.965f,.680f,.660f},{1.f,.870f,.740f}},rw[3][3]={{.150f,.190f,.375f},{.345f,.300f,.520f},{.625f,.440f,.565f}};f ch=.30f+.70f*lis(10,165,H+(fb(x*.012f,z*.012f,l.s+95,2)-.5f)*60); // le couchant : les hauteurs prennent la lumière rose et dorée, le bas reste bleu
+    for(int k=0;k<3;k++){f A[4],B[3];for(int q=0;q<4;q++)A[q]=sh[q][k]+(sw[q][k]-sh[q][k])*ch;for(int q=0;q<3;q++)B[q]=ro[q][k]+(rw[q][k]-ro[q][k])*ch;f s=A[0]+(A[1]-A[0])*n1+(A[2]-A[1])*n2+(A[3]-A[2])*n3,r=B[0]+(B[1]-B[0])*n1+(B[2]-B[1])*n2;c[k]=s+(r-s)*roc;}
+    f hz[3]={.470f,.430f,.640f};f ba=max(0.f,1-(H)/ (l.haze>.3f?120.f:70.f));f m=min(1.f,l.haze+ba*ba*(l.haze>.3f?.5f:.55f));for(int k=0;k<3;k++)c[k]+=(hz[k]-c[k])*m;
     int y0=max(0,(int)ceilf(y)),y1=min(HH-1,(int)ceilf(ym)-1);for(int q=y0;q<=y1;q++){f*p=&im[(q*W+i)*4];for(int k=0;k<3;k++)p[k]=c[k];p[3]=1;}
     int qa=(int)floorf(y);if(qa>=0&&qa<HH&&qa<y0){f co=1-(y-qa);f*p=&im[(qa*W+i)*4];f a0=p[3];for(int k=0;k<3;k++)p[k]=a0>0?p[k]*(1-co)+c[k]*co:c[k];p[3]=max(a0,co);}
     ym=y;}}

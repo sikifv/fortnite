@@ -1,5 +1,6 @@
 // Le robot : tourne tout seul sur GitHub, toutes les heures. Il cherche les cups finies, lit les games et met le site à jour.
-import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os'; import { spawnSync } from 'node:child_process'; import { fileURLToPath } from 'node:url'; import zlib from 'node:zlib';
+import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os'; import { regions } from './regions.mjs';
+import { spawnSync } from 'node:child_process'; import { fileURLToPath } from 'node:url'; import zlib from 'node:zlib';
 import { calendrier, classements, fiches, top30, couvre, nosCups, changements, changeCartes, page } from './collecte.mjs'; import { powerRankings, europe, rangs, warLegend, noble } from './autour.mjs'; import { annonces, logos } from './discord.mjs'; import { assemble } from './assemble.mjs'; import { deverrouille, publie, verrouille } from './coffre.mjs'; import { pool } from './pool.mjs';
 const ICI = path.dirname(fileURLToPath(import.meta.url)), E = process.env, OSI = E.OSIRION || 'https://fnapi.osirion.gg', SRV = E.SERVEUR || 'https://prod.api-fortnite.com', CLE = (E.CLE_API_FORTNITE || '').trim(), now = E.MAINTENANT ? Date.parse(E.MAINTENANT) : Date.now(), PASSAGE = 14, PACKE = 30,  vite = E.VITE ? 0 : 1; // PASSAGE : games lues au plus à chaque heure, PACKE quand un pack de crédits est actif
 const f = n => path.join(ICI, 'etat', n + '.json'), lit = (n, d = {}) => { try { return JSON.parse(fs.readFileSync(f(n), 'utf8')); } catch { return d; } }, ecrit = (n, o) => { fs.writeFileSync(f(n) + '.tmp', JSON.stringify(o)); fs.renameSync(f(n) + '.tmp', f(n)); };
@@ -7,7 +8,7 @@ const dit = t => console.log(t), attends = ms => new Promise(r => setTimeout(r, 
 const BASE = path.join(ICI, '..'); let COFFRE; try { COFFRE = await deverrouille(BASE, (E.CODE_CHEF || '').trim()); } catch (e) { // sans le bon code chef, on ne touche à rien : le site reste comme il est
   const m = { 'chef-absent': 'Le secret CODE_CHEF a disparu : remets-le.', 'chef-change': 'Le secret CODE_CHEF a changé : remets l\'ancien.', 'chef-court': 'Le secret CODE_CHEF est trop court : utilise celui que l\'appli génère.' }[e.message]; if (!m) throw e; dit(m); if (E.GITHUB_STEP_SUMMARY) fs.appendFileSync(E.GITHUB_STEP_SUMMARY, m + '\n'); process.exit(1); }
 for (const d of ['etat', 'resultats']) fs.mkdirSync(path.join(ICI, d), { recursive: true });
-const S = { seuils: lit('seuils'), cups: lit('cups'), mes: lit('nos-cups'), absents: lit('absents'), credits: lit('credits'), vie: lit('vie', { ok: now }), cal: lit('calendrier', []), nouv: lit('nouveautes', []), cartes: lit('cartes'), pr: lit('pr'), eu: lit('europe'), eq: lit('equipe'), ag: lit('agenda'), pool: lit('pool') }, joueurs = JSON.parse(fs.readFileSync(path.join(ICI, 'base', 'joueurs.json'), 'utf8')); let probleme = '', code = 0;
+const S = { seuils: lit('seuils'), cups: lit('cups'), mes: lit('nos-cups'), absents: lit('absents'), credits: lit('credits'), vie: lit('vie', { ok: now }), cal: lit('calendrier', []), nouv: lit('nouveautes', []), cartes: lit('cartes'), pr: lit('pr'), eu: lit('europe'), eq: lit('equipe'), ag: lit('agenda'), pool: lit('pool'), reg: lit('regions') }, joueurs = JSON.parse(fs.readFileSync(path.join(ICI, 'base', 'joueurs.json'), 'utf8')); let probleme = '', code = 0;
 const J = async u => { for (let i = 0; ; i++) { const r = await fetch(OSI + u, { signal: AbortSignal.timeout(40000) }).catch(e => ({ ok: false, status: 0, m: e.message })); if (r.ok) return r.json(); if (i >= 2 || (r.status && r.status !== 429 && r.status < 500)) throw new Error(`réponse ${r.status || r.m}`); await attends(20000 * (i + 1)); } };
 const garde = () => { ecrit('seuils', S.seuils); ecrit('cups', S.cups); ecrit('nos-cups', S.mes); };
 
@@ -21,10 +22,11 @@ if (RAPIDE) dit('Remise en ligne rapide.'); else try {
 } catch (e) { dit(`Classements injoignables : ${e.message}`); if (now - S.vie.ok > 48 * 36e5) { probleme = 'classements'; code = 1; } }
 
 // le reste ne doit jamais bloquer les cups : si un site ne répond pas, on garde ce qu'on avait
-if (!POUSSE) { const essaie = async (nom, k, f) => { try { S[k] = await f(); ecrit({ pr: 'pr', eu: 'europe', eq: 'equipe', ag: 'agenda', pool: 'pool' }[k], S[k]); } catch (e) { dit(`${nom} pas à jour : ${e.message}`); } };
+if (!POUSSE) { const essaie = async (nom, k, f) => { try { S[k] = await f(); ecrit({ pr: 'pr', eu: 'europe', eq: 'equipe', ag: 'agenda', pool: 'pool', reg: 'regions' }[k], S[k]); } catch (e) { dit(`${nom} pas à jour : ${e.message}`); } };
   if (!LEGER) await essaie('Rangs', 'eq', () => rangs({ J, attends, joueurs, eq: S.eq })); await essaie('War Legend', 'ag', async () => ({ ...S.ag, ...await warLegend({ ag: S.ag, now, dit }) })); await essaie('Noble', 'ag', async () => ({ ...S.ag, ...await noble({ now, attends }) }));
   const jeton = (E.JETON_DISCORD || '').trim(); if (jeton) await essaie('Discord', 'ag', async () => ({ ...S.ag, dc: await annonces({ jeton, attends, now, dit }), dcLu: new Date(now).toISOString() })); else dit('Pas de jeton Discord : les horaires annoncés ne sont pas lus.');
   if (!LEGER) { const base = n => JSON.parse(fs.readFileSync(path.join(ICI, 'base', n + '.json'), 'utf8')); await essaie('Loot pool', 'pool', () => pool({ etat: S.pool, base: base('pool'), photos: base('photos'), attends, now, dit })); }
+  if (!LEGER) await essaie('Régions', 'reg', () => regions({ J, attends, now, reg: S.reg, dit }));
   if (!LEGER) await essaie('Logos', 'ag', async () => ({ ...S.ag, logos: await logos(S.ag.logos) }));
   if (!LEGER) await essaie('Power Rankings', 'pr', () => powerRankings({ J, attends, now, pr: S.pr, dit })); if (!LEGER && S.pr.r?.length) await essaie('Joueurs EU', 'eu', async () => europe({ J, attends, TT: (await J('/v1/tournaments?region=EU')).tournaments || [], eu: S.eu, pr: S.pr, dit, page, now })); }
 

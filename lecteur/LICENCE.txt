@@ -1,0 +1,3 @@
+Lecteur de replays de l'appli, compilé pour le navigateur.
+Il contient FortniteReplayDecompressor (licence MIT, texte dans robot/lecteur/LICENCE-FortniteReplayDecompressor.txt) et OozSharp (GPL-3.0, https://www.gnu.org/licenses/gpl-3.0.txt), tous deux modifiés.
+Tout le code source est dans robot/lecteur/source de ce même dépôt : github.com/sikifv/fortnite

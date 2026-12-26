@@ -50,7 +50,7 @@ jobs:
         id: pret
         run: |
           ls _site/donnees/index.json* > /dev/null 2>&1 || { echo "ok=0" >> "$GITHUB_OUTPUT"; exit 0; }
-          cp -r index.html vol.js serrure.js manifest.webmanifest robots.txt icone-192.png icone-512.png data _site/
+          cp -r index.html vol.js serrure.js lecteur.js lecteur manifest.webmanifest robots.txt icone-192.png icone-512.png data _site/
           # tant que Pages n'est pas activé dans les réglages, on garde les résultats sans mettre le site en ligne
           if gh api "repos/$GITHUB_REPOSITORY/pages" > /dev/null 2>&1; then echo "ok=1" >> "$GITHUB_OUTPUT"; else echo "Pages n'est pas encore activé : Settings > Pages > Source > GitHub Actions." >> "$GITHUB_STEP_SUMMARY"; echo "ok=0" >> "$GITHUB_OUTPUT"; fi
         env:

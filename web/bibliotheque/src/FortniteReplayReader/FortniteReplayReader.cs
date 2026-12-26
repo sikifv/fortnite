@@ -346,9 +346,7 @@ public class ReplayReader : Unreal.Core.ReplayReader<FortniteReplay>
         var key = Replay.Info.EncryptionKey;
         var encryptedBytes = archive.ReadMemory(size);
 
-        using var aes = Aes.Create();
-        aes.Key = key.ToArray();
-        var decryptedArray = aes.DecryptEcb(encryptedBytes.Span, PaddingMode.PKCS7);
+        var decryptedArray = AesWeb.Ecb(key.ToArray(), encryptedBytes.Span);
 
         return new Unreal.Core.BinaryReader(decryptedArray.AsMemory())
         {

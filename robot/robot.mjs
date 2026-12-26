@@ -58,7 +58,7 @@ else for (const g of aFaire()) {
 }
 ecrit('credits', S.credits); ecrit('absents', S.absents); S.vie.p = probleme; ecrit('vie', S.vie);
 const suite = aFaire(), reste = suite.length, r = await assemble({ base: BASE, etat: S, joueurs, now, reste, quota, probleme }); dit(`Site à jour : ${r.finales} finales, ${r.nos} de nos cups, ${reste} games encore à lire.`); dit(`Zones : ${r.zones}. Objets sans nom : ${r.sansNom.join(' ') || 'aucun'}`);
-for (const c of r.controle) dit(`Contrôle du loot, ${c}`);
+for (const c of r.controle) dit(`Contrôle du loot, ${c}`); for (const c of r.coffres) dit(`Maps, ${c}`);
 for (const c of Object.values(S.seuils).filter(c => c.t30)) dit(`Top 20 de ${c.n} (${c.d.slice(0, 10)}) : ${c.t30.slice(0, 20).filter(e => e.g.some(g => fs.existsSync(res(g[0])))).length} équipes déjà vues, ${[1, 2, 3, 6].map(n => `${c.t30.slice(0, 20).filter(e => e.g.filter(g => complet(g[0])).length >= n).length} avec ${n} game${n > 1 ? 's' : ''} ou plus`).join(', ')}. Games à lire pour 1, 2, 3 et 6 par équipe : ${[1, 2, 3, 6].map(n => couvre(c.t30.slice(0, 20), complet, id => !dispo(id), n).length).join(', ')}.`); if (suite.length) dit(`Prochaines lectures : ${suite.slice(0, 14).map(g => `${g.nom} ${g.n}`).join(' ; ')}`);
 await publie(BASE, COFFRE); await verrouille(BASE, COFFRE);
 if (E.GITHUB_OUTPUT) fs.appendFileSync(E.GITHUB_OUTPUT, `garde=${r.garde && !LEGER || COFFRE?.premier ? 1 : 0}\n`);

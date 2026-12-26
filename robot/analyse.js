@@ -38,10 +38,13 @@
     const moy = o => { const L = o.r.filter(Boolean); return L.reduce((a, q) => a + q[0], 0) / L.length; }; t.sort((a, b) => (a.o || 999) - (b.o || 999) || moy(a) - moy(b)); return { nb: n, n: tot, use, T: t, EQ, S: ST };
   }
   // conteneurs vus dans toutes les games -> un seul par objet, à la position la plus souvent observée ([x, y, type, games])
+  // Un replay de PC garde aussi des coffres ouverts bien avant, vus de loin, avec du loot resté au sol ailleurs : là, on ne croit que l'ouverture complète, faite par un joueur juste à côté.
+  // Dans une game de tournoi complète, tout est vu en direct. Dès 5 games complètes sur une map, un coffre que personne n'a jamais ouvert n'est plus affiché
+  const entiere = j => j.j.length > 19, sur = (j, c) => entiere(j) || c.d >= 0 && c.d < 400 && (c.k === 1 ? c.b?.some(b => b.includes('AmmoData')) && !c.b.some(b => /^WID_(Shotgun|SMG|Assault|Pistol|Sniper)/.test(b)) : c.b?.length > 3 && c.b.some(b => b.includes('AmmoData')) && c.b.some(b => b.endsWith('ItemData')));
   function base(J, T, deja = []) {
-    const K = deja.map(k => [...k]), G = {}, cle = (x, y) => (x / 4 | 0) + ',' + (y / 4 | 0), met = (k, i) => (G[cle(k[0], k[1])] ??= []).push(i), V = {}; K.forEach(met); for (const j of J) for (const c of j.c) (V[c.i] ??= []).push(c);
+    const K = deja.map(k => [...k]), G = {}, cle = (x, y) => (x / 4 | 0) + ',' + (y / 4 | 0), met = (k, i) => (G[cle(k[0], k[1])] ??= []).push(i), V = {}; K.forEach(met); for (const j of J) for (const c of j.c) if (sur(j, c)) (V[c.i] ??= []).push(c); const vus = J.filter(entiere).length > 4;
     for (const i in V) { let b = []; for (const c of V[i]) { const g = V[i].filter(d => dist(c.p, d.p) < 300); if (g.length > b.length) b = g; } const p = [0, 1, 2].map(a => med(b.map(c => c.p[a]))), [x, y] = XY(T, p[0], p[1]); let h = -1; for (let a = -1; a < 2; a++) for (let e = -1; e < 2; e++) for (const n of G[cle(x + a * 4, y + e * 4)] || []) if (K[n][5] !== 'c' && Math.hypot(K[n][0] - x, K[n][1] - y) < .8 && (K[n][4] == null || Math.abs(K[n][4] - p[2]) < 120)) h = n; if (h < 0) { h = K.push([x, y, b[0].k, 0, p[2]]) - 1; met(K[h], h); } K[h][3] += b.length; }
-    return K.filter(k => k[5] !== 'c' || !K.some(q => q[5] !== 'c' && q[2] !== 1 && Math.hypot(q[0] - k[0], q[1] - k[1]) < 3)); // posé d'après une capture : dès qu'une game l'ouvre, la position exacte prend la place
+    return K.filter(k => vus ? k[3] > 0 : k[5] !== 'c' || !K.some(q => q[5] !== 'c' && q[2] !== 1 && Math.hypot(q[0] - k[0], q[1] - k[1]) < 3)); // posé d'après une capture : dès qu'une game l'ouvre, la position exacte prend la place
   }
   // objets de décor : on sait quand, pas où. Le même objet touché dans 3 games ou plus : le seul endroit où il y avait un joueur à chaque fois.
   function croise(J, min = 3, R0 = 45, exact = null) {

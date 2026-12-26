@@ -429,7 +429,9 @@ public class NetFieldParser
                 netFieldInfo.SetMethod = CreateSetter(netFieldInfo.PropertyInfo);
             }
 
+            if (TraceW.N >= 200600 && TraceW.On) Console.WriteLine($"  valeur {data}");
             netFieldInfo.SetMethod(obj, data);
+            if (TraceW.N >= 200600 && TraceW.On) Console.WriteLine("  mis");
         }
     }
 

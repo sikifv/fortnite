@@ -1768,6 +1768,7 @@ public abstract class ReplayReader<T> where T : Replay, new()
             try
             {
                 _cmdReader.FillBitsFrom(archive, (int)numBits);
+                if (TraceW.N >= 200600 && TraceW.On) Console.WriteLine($"champ {export.Name} h{handle} bits{numBits}");
                 if (!_netFieldParser.ReadField(exportGroup, export, handle, group, _cmdReader))
                 {
                     // Set field incompatible since we couldnt (or didnt want to) parse it.

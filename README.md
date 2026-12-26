@@ -9,7 +9,8 @@ Drop calculator, gameplans, tournois, statistiques, spawns et finales Fortnite.
 - **Qui a accès** : `membres.txt`, un pseudo par ligne. Avec le secret `CODE_CHEF` (généré par l'appli, page `#chef`), les données du site sont chiffrées et chacun entre avec son code personnel. Supprimer une ligne = bannir : la clé change et l'ancien code n'ouvre plus rien. Le code de l'appli, lui, reste public.
 - **CODE_CHEF ne doit pas changer** : il chiffre aussi les archives du robot. S'il est modifié ou effacé, le robot s'arrête sans rien abîmer jusqu'à ce que l'ancien soit remis.
 - **Joueurs suivis** : `robot/base/joueurs.json`.
+- **Map 3D** : `data/carte3d.js` (source dans `outils/carte3d`). Le relief d'Oasis (`data/oasis-relief.png`) est reconstruit d'après les positions des joueurs dans nos games.
 - **À refaire à la main** : à chaque nouveau chapitre, caler la nouvelle map et mettre les armes à jour.
 
-Sources : classements [Osirion](https://osirion.gg), replays api-fortnite.com, armes [Fortnite Wiki](https://fortnite.weirdgloop.org/) (CC BY-NC-SA 3.0), noms de villes en police Signika (OFL, `data/villes-licence.txt`). Lecture des replays : [FortniteReplayDecompressor](https://github.com/Shiqan/FortniteReplayDecompressor) (MIT), modifié.
+Sources : classements [Osirion](https://osirion.gg), replays api-fortnite.com, armes [Fortnite Wiki](https://fortnite.weirdgloop.org/) (CC BY-NC-SA 3.0), noms de villes en police Signika (OFL, `data/villes-licence.txt`), 3D avec [three.js](https://threejs.org/) (MIT, `data/carte3d-licence.txt`). Lecture des replays : [FortniteReplayDecompressor](https://github.com/Shiqan/FortniteReplayDecompressor) (MIT), modifié.
 Projet de fan, sans lien avec Epic Games.

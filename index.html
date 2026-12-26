@@ -936,7 +936,7 @@ function bas3() { // en bas : l'aide, ou les commandes de la game
   if (m.logiciel || M3D.lent) h = `<div class="m3p al"><p><b>Ça rame ?</b> ${m.logiciel ? 'Ton navigateur dessine la 3D sans ta carte graphique.' : 'Vérifie que ton navigateur utilise bien ta carte graphique.'} Ouvre ses paramètres, cherche « accélération », active la ligne, puis relance-le.</p></div>` + h;
   setTimeout(place3, 0); $('m3b').innerHTML = `${h}<p class="m3a">${m.mode === 'sol' ? '' : tel ? 'Un doigt pour bouger, deux pour tourner et zoomer, double appui pour voir depuis le sol.' : '<b>Glisse</b> pour bouger, <b>clic droit</b> pour tourner, <b>molette</b> pour zoomer, <b>double-clic</b> pour voir depuis le sol.'}${REL3[M3D.k]?.note && m.mode !== 'sol' ? ` ${REL3[M3D.k].note}` : ''} <span id="m3f">${etat3()}</span></p>`;
 }
-const place3 = () => { const p = $('m3e'); if (p) p.style.bottom = innerWidth <= 900 ? `${$('m3b').offsetHeight + 16}px` : ''; }; // sur téléphone, le panneau se pose juste au-dessus de la barre
+const place3 = () => { const p = $('m3e'); if (!p) return; const tel = innerWidth <= 900; p.style.bottom = tel ? `${$('m3b').offsetHeight + 16}px` : ''; p.style.top = p.style.maxHeight = ''; if (tel || p.hidden) return; const c = p.offsetParent?.getBoundingClientRect(), g = c ? c.right - 14 - p.offsetWidth - 10 : 1e9; let bas = 0; for (const q of $('m3h').querySelectorAll('div,button')) { const b = q.getBoundingClientRect(); if (b.width && b.right > g) bas = Math.max(bas, b.bottom - c.top); } if (bas) { p.style.top = `${Math.round(bas + 10)}px`; p.style.maxHeight = `${Math.round(c.height - bas - 10 - $('m3b').offsetHeight - 24)}px`; } }; addEventListener('resize', () => { if (E.vue === 'm3') place3(); }); // sur téléphone, le panneau se pose juste au-dessus de la barre
 const etat3 = () => { const m = M3D.c; if (!m) return ''; const p = m.logiciel ? 'sans carte graphique' : /ANGLE \([^,]*, ?(?:ANGLE Metal Renderer: )?([^(,]+?)(?= \(0x| Direct3D| OpenGL| vs_|,|\)|$)/.exec(m.puce)?.[1] || m.puce.slice(0, 40); return `${m.fps ? m.fps + ' images/s, ' : ''}${esc(p)}, ${verT}`; };
 setInterval(() => { const e = $('m3f'); if (e && M3D.c && E.vue === 'm3' && !document.hidden) { const t = etat3(); if (e.textContent !== t) e.textContent = t; } }, 1000);
 const NOM3 = { coffre: 'Coffre', c100: 'Coffre 100 %', baril: 'Baril de shield', camion: 'Slurp truck', cuve: 'Slurp tank' };
@@ -1140,7 +1140,7 @@ async function chercheF() {
   })().finally(() => { charD = null; });
 }
 // La dernière version arrive toute seule : au lancement, si une plus récente est en ligne, on la charge ; en cours d'utilisation, un bouton la propose
-const VERSION = '261226201012'; let toucheV = 0; addEventListener('pointerdown', () => { toucheV = 1; }, { once: true, capture: true });
+const VERSION = '261226201541'; let toucheV = 0; addEventListener('pointerdown', () => { toucheV = 1; }, { once: true, capture: true });
 const verT = VERSION.length === 12 ? `version du ${VERSION.slice(4, 6)}/${VERSION.slice(2, 4)}, ${VERSION.slice(6, 8)} h ${VERSION.slice(8, 10)}` : 'version de test', relance = v => location.replace(location.pathname + '?' + v + location.hash); // une adresse neuve : la mémoire du navigateur ne peut pas ressortir l'ancienne page
 if (/^\?\d{12}$/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash);
 async function versionA() {

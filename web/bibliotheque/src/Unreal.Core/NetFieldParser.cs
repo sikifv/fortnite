@@ -429,9 +429,7 @@ public class NetFieldParser
                 netFieldInfo.SetMethod = CreateSetter(netFieldInfo.PropertyInfo);
             }
 
-            if (TraceW.N >= 200600 && TraceW.On) Console.WriteLine($"  valeur {data}");
             netFieldInfo.SetMethod(obj, data);
-            if (TraceW.N >= 200600 && TraceW.On) Console.WriteLine("  mis");
         }
     }
 
@@ -555,7 +553,7 @@ public class NetFieldParser
         var arr = Array.CreateInstance(elementType, arrayIndexes);
 
         while (true)
-        { if (TraceW.N >= 200000 && TraceW.On) TraceW.T("f1");
+        {
             var index = netBitReader.ReadIntPacked();
 
             if (index == 0)
@@ -597,7 +595,7 @@ public class NetFieldParser
             }
 
             while (true)
-            { if (TraceW.N >= 200000 && TraceW.On) TraceW.T("f0");
+            {
                 var handle = netBitReader.ReadIntPacked();
 
                 if (handle == 0)

@@ -16,7 +16,7 @@ class Lecteur() : ReplayReader(null, ParseMode.Full) {
     if (n.Contains("FlopperSpawn_Default") && c?.Location is { } fl) E($"PECHE\t{V(fl)}");
     var m = N(a?.Value); if (m != "" && t > 62 && Type(m) is { } k && objets.Add(m)) E($"OBJ\t{t:F2}\t{k}\t{m}"); }
   public override bool ReceiveProperties(FBitArchive ar, NetFieldExportGroup g, uint i, out INetFieldExportGroup e, bool b = true, bool d = false) {
-    if (TraceW.N >= 200000) TraceW.D("> " + g?.PathName); var k = base.ReceiveProperties(ar, g, i, out e, b, d); if (TraceW.N >= 200000) TraceW.D("< " + e?.GetType().Name); var id = Channels[i]?.Actor?.ActorNetGUID.Value ?? 0;
+    var k = base.ReceiveProperties(ar, g, i, out e, b, d); var id = Channels[i]?.Actor?.ActorNetGUID.Value ?? 0;
     switch (e) {
       case PlayerPawn p:
         if (p.ReplayLastTransformUpdateTimeStamp is float z && z > t) { t = z; if (T0 < 0) T0 = z; }

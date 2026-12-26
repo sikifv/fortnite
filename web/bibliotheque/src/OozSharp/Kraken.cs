@@ -1,4 +1,4 @@
-﻿/*
+/*
 === Kraken Decompressor for Windows ===
 Converted to C# for Fortnite by SL-x-TnT, original source code available at https://github.com/powzix/ooz.
 
@@ -35,7 +35,7 @@ public unsafe class Kraken
     {
         using var decoder = new KrakenDecoder();
 
-        var decompressedBuffer = new byte[uncompressedSize];
+        var decompressedBuffer = new byte[uncompressedSize + 64]; // le décodeur écrit par blocs de 8 et peut dépasser la fin de quelques octets
         var remainingBytes = uncompressedSize;
         var sourceLength = compressedInput.Length;
         var destinationOffset = 0;
@@ -62,7 +62,7 @@ public unsafe class Kraken
             }
         }
 
-        return decompressedBuffer;
+        return decompressedBuffer.AsMemory(0, uncompressedSize);
     }
 
     private bool DecodeStep(KrakenDecoder decoder, byte* destination, int destinationOffset, int remainingDestinationBytes, byte* source, int sourceBytesleft, byte* scratch)
@@ -89,7 +89,7 @@ public unsafe class Kraken
             }
 
             //throw new NotImplementedException($"memmove(dst_start + offset, src, dst_bytes_left);");
-            Buffer.MemoryCopy(source, destination + destinationOffset, sourceBytesleft, sourceBytesleft);
+            Buffer.MemoryCopy(source, destination + destinationOffset, destinationBytesLeft, destinationBytesLeft);
 
             decoder.SourceUsed = (int)((source - sourceIn) + destinationBytesLeft);
             decoder.DestinationUsed = destinationBytesLeft;

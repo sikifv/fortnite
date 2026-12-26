@@ -16,6 +16,9 @@ for k,M in (('br',1.4678),('oasis',.85285)):
     S=4096; m=M/2; Z={n:v.astype(np.float32) for n,v in np.load(f'/tmp/ter/{k}-mat.npz').items()}; R_=np.load(f'/tmp/ter/{k}-rel.npz'); Hs=R_['H'].copy(); Wn=R_['W']; e1=cv2.resize(Z['eau'],(1024,1024),interpolation=cv2.INTER_AREA); pr=cv2.dilate((e1>.5).astype(np.uint8),np.ones((5,5),np.uint8))>0; Hs=np.where((e1>.5)|(pr&(Hs<Wn)),Wn,Hs).astype(np.float32); np.save(f'/tmp/ter/{k}-S.npy',Hs)
     v=np.uint16(np.clip((Hs+100)*100+.5,0,65535)); cv2.imwrite(D+f'{k}-3d.png',cv2.merge([np.zeros_like(v,np.uint8),(v&255).astype(np.uint8),(v>>8).astype(np.uint8)]),[cv2.IMWRITE_PNG_COMPRESSION,9])
     H=cv2.resize(Hs,(S,S),interpolation=cv2.INTER_CUBIC); d=json.load(open(f'/tmp/decor2_{k}.json')); P_=PAL if k=='br' else PALO
+    for q in d['arbres']: # palmiers et sapins : l'image donne la couleur du sable autour, on leur rend leur vert
+        c=np.array([int(q[3][i:i+2],16) for i in(0,2,4)],float)
+        if q[4] in(1,3,7) and c.min()<150 and c[0]>c[1]*.80: v=np.array([96,142,44] if q[4]!=3 else [58,108,48],float)*(.85+.3*((q[0]*7.3+q[1]*3.1)%1)); c=c*.15+v*.85; q[3]='%02x%02x%02x'%tuple(int(x) for x in np.clip(c,0,255))
     d['obj']=[q for q in d['obj'] if q[0]!='falaise'] # les parois sont maintenant dans le relief
     for q in d['obj']:
         if q[0][:3]=='roc' or q[0]=='amas': c=np.array([int(q[5][i:i+2],16) for i in(0,2,4)],float); q[5]='%02x%02x%02x'%tuple(int(v) for v in np.clip(c*.30+np.array(P_['roche'])*255*.78,0,255))

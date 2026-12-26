@@ -318,7 +318,7 @@ public abstract class ReplayReader<T> where T : Replay, new()
     public virtual void ReadReplayChunks(FArchive archive)
     {
         while (!archive.AtEnd())
-        {
+        { TraceW.D($"morceau {archive.Position}");
             var chunkType = archive.ReadUInt32AsEnum<ReplayChunkType>();
             var chunkSize = archive.ReadInt32();
             var offset = archive.Position;
@@ -387,7 +387,7 @@ public abstract class ReplayReader<T> where T : Replay, new()
         using var decrypted = DecryptBuffer(archive, info.Length);
         using var binaryArchive = Decompress(decrypted);
         while (!binaryArchive.AtEnd())
-        {
+        { if (++TraceW.N % 2000 == 0) TraceW.D($"paquet {TraceW.N} {binaryArchive.Position}");
             ReadDemoFrameIntoPlaybackPackets(binaryArchive);
         }
         replayDataIndex++;

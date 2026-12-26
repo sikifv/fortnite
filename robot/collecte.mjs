@@ -69,6 +69,6 @@ export function changements(avant, apres, now) {
 }
 // les maps elles-mêmes : villes ajoutées ou retirées
 export function changeCartes(etat, maps, now) {
-  const N = [], S = {}; for (const m of maps || []) { const v = [...new Set((m.pois || []).map(p => p.name).filter(Boolean))].sort(); if (!v.length) continue; S[m.id] = { n: m.mode, v, p: (m.pois || []).filter(p => p.name && p.location).map(p => [p.name, Math.round(p.location.x), Math.round(p.location.y)]), c: Object.keys((m.pois || [])[0] || {}).join(' ') }; const a = etat[m.id]; if (!a) continue; const plus = v.filter(x => !a.v.includes(x)), moins = a.v.filter(x => !v.includes(x)); if (plus.length || moins.length) N.push({ t: new Date(now).toISOString(), k: 'map', id: m.id, n: m.mode, plus, moins }); }
+  const N = [], S = {}; for (const m of maps || []) { const v = [...new Set((m.pois || []).map(p => p.name).filter(Boolean))].sort(); if (!v.length) continue; S[m.id] = { n: m.mode, v, p: (m.pois || []).filter(p => p.name && p.position && !/UnNamed/i.test(p.locationTag || '')).map(p => [p.name, Math.round(p.position.x), Math.round(p.position.y), String(p.locationTag || '').split('.').slice(-2).join('.')]) }; const a = etat[m.id]; if (!a) continue; const plus = v.filter(x => !a.v.includes(x)), moins = a.v.filter(x => !v.includes(x)); if (plus.length || moins.length) N.push({ t: new Date(now).toISOString(), k: 'map', id: m.id, n: m.mode, plus, moins }); }
   return { N, S: Object.keys(S).length ? { ...etat, ...S } : etat };
 }

@@ -15,7 +15,7 @@ def bouche(I,m): # remplit les trous avec les couleurs du sol autour, du plus fi
     return R
 for k,M in (('br',1.4678),('oasis',.85)):
     if len(sys.argv)>1 and k not in sys.argv[1:]: continue
-    S=4096; m=M/2; H0=np.load(f'/tmp/rel3/H_{k}.npy').astype(np.float32); H=cv2.GaussianBlur(cv2.resize(H0,(S,S),interpolation=cv2.INTER_CUBIC),(0,0),3.2); d=json.load(open(f'/tmp/decor_{k}.json')); I=affine(cv2.imread(D+k+'-ile.webp')); lab=cv2.cvtColor(I,cv2.COLOR_BGR2LAB); Lu=lab[...,0].astype(np.float32)
+    S=4096; m=M/2; H0=np.load(f'/tmp/rel3/H2_{k}.npy').astype(np.float32); H=cv2.GaussianBlur(cv2.resize(H0,(S,S),interpolation=cv2.INTER_CUBIC),(0,0),3.2); d=json.load(open(f'/tmp/decor2_{k}.json')); I=affine(cv2.imread(D+k+'-ile.webp')); lab=cv2.cvtColor(I,cv2.COLOR_BGR2LAB); Lu=lab[...,0].astype(np.float32)
     # 1. on efface les arbres peints et leur ombre
     ma=np.zeros((S,S),np.uint8); om=ma.copy()
     for x,y,r,c,t in d['arbres']:
@@ -24,7 +24,13 @@ for k,M in (('br',1.4678),('oasis',.85)):
     for b in d['bat']: cv2.fillPoly(b0,[np.int32(np.array(b[3:]).reshape(-1,2)*2)],1)
     loc=cv2.GaussianBlur(cv2.resize(Lu,None,fx=.25,fy=.25,interpolation=cv2.INTER_AREA),(0,0),14); loc=cv2.resize(loc,(S,S)); eau=(lab[...,2]<112)&(lab[...,1]<124); trou=((ma>0)|((om>0)&(Lu<loc*.93)))&(b0==0); trou=cv2.dilate(trou.astype(np.uint8),np.ones((3,3),np.uint8)); trou[(b0>0)]=0; sale=trou|((om>0)&(b0==0)).astype(np.uint8)
     F=bouche(I,np.maximum(trou,0)); rng=np.random.default_rng(3); g=rng.normal(size=(S,S)).astype(np.float32); g=cv2.GaussianBlur(g,(0,0),1.1)*2.2+cv2.GaussianBlur(g,(0,0),3.2)*4.; tx=cv2.GaussianBlur(np.abs(Lu-cv2.GaussianBlur(Lu,(0,0),3)),(0,0),20); F=F+(g*np.clip(tx,1.5,7)*.75)[...,None]
-    al=cv2.GaussianBlur(trou.astype(np.float32),(0,0),1.6)[...,None]; T8=np.clip(I*(1-al)+F*al,0,255); cv2.imwrite(f'/tmp/sol_{k}.jpg',T8.astype(np.uint8))
+    al=cv2.GaussianBlur(trou.astype(np.float32),(0,0),1.6)[...,None]; T8=np.clip(I*(1-al)+F*al,0,255)
+    # les ombres peintes dans l'image s'en vont : c'est notre soleil qui fait les ombres
+    terre=(~eau)&(b0==0)&(H>-.4); L8=T8.max(2); q=lambda A:cv2.resize(A.astype(np.float32),None,fx=.25,fy=.25,interpolation=cv2.INTER_AREA); clair=terre&(L8>70); w_=q(clair); moy=np.dstack([cv2.GaussianBlur(q(T8[...,i]*clair),(0,0),11)/np.maximum(cv2.GaussianBlur(w_,(0,0),11),.02) for i in range(3)]); moy=cv2.resize(moy,(S,S)); ml=moy.max(2); om_=np.clip((ml*.74-L8)/(ml*.34+1),0,1)*terre; om_=cv2.GaussianBlur(om_.astype(np.float32),(0,0),1.8)[...,None]; vise=moy*(.70+.22*(L8/np.maximum(ml,1))[...,None]); T8=np.clip(T8*(1-om_*.86)+vise*om_*.86,0,255); cv2.imwrite(f'/tmp/sol_{k}_av.jpg',T8.astype(np.uint8))
+    # les restes d'ombre violets ou bleus reprennent la couleur du sol autour
+    lb=cv2.cvtColor((T8/255).astype(np.float32),cv2.COLOR_BGR2LAB); A_,B_=lb[...,1],lb[...,2]; ter=(~eau)&(H>-.4); vio=np.clip((-B_-3)/9,0,1)*np.clip((A_+6)/8,0,1)*np.clip((92-lb[...,0])/14,0,1)*ter; sain=(ter&(vio<.05)).astype(np.float32); ws=cv2.GaussianBlur(q(sain),(0,0),16)
+    ch=[cv2.resize(cv2.GaussianBlur(q(lb[...,i]*sain),(0,0),16)/np.maximum(ws,.015),(S,S)) for i in range(3)]; v_=cv2.GaussianBlur(cv2.dilate(vio.astype(np.float32),np.ones((5,5),np.uint8)),(0,0),2.2); A_+=(ch[1]-A_)*v_*.94; B_+=(ch[2]-B_)*v_*.94; lb[...,0]+=np.clip(ch[0]*.93-lb[...,0],0,40)*v_*.75
+    T8=np.clip(cv2.cvtColor(lb,cv2.COLOR_LAB2BGR)*255,0,255); print('violet corrigé %',round(float(v_[ter].mean()*100),1)); cv2.imwrite(f'/tmp/sol_{k}.jpg',T8.astype(np.uint8))
     T=lin(T8[...,::-1].astype(np.float32)/255).astype(np.float32); gr=T@np.array([.3,.5,.2],np.float32); T=T*.9+gr[...,None]*.1
     # 2. le relief avec ce qui est posé dessus : c'est lui qui fait de l'ombre
     e=4; gx=np.roll(H,e,1)-np.roll(H,-e,1); gz=np.roll(H,e,0)-np.roll(H,-e,0); n=np.stack([gx,np.full_like(H,2*e*m),gz],-1); n/=np.linalg.norm(n,axis=-1,keepdims=True); Ob=H.copy(); Re=H.copy(); yy,xx=np.mgrid[0:S,0:S].astype(np.float32) if 0 else (None,None); solB=np.zeros((S,S),np.float32); toit=np.zeros((S,S),np.uint8)
@@ -37,6 +43,18 @@ for k,M in (('br',1.4678),('oasis',.85)):
     pied=cv2.GaussianBlur((Ob-Re>1.5).astype(np.float32),(0,0),2.6/m*.55); ao=np.clip(ao,.42,1.16)*(1-.42*np.clip(pied*1.35,0,1)); ao=np.where(toit>0,np.maximum(ao,.92),ao); tr=np.zeros((S,S),np.uint8)
     for x,y,r,c,t in d['arbres']: cv2.circle(tr,(int(x*2),int(y*2)),max(2,int(r/m*(.30 if t<2 else .8))),1,-1)
     ao*=1-.34*cv2.GaussianBlur(tr.astype(np.float32),(0,0),3.2)
+    # les objets : emprise au sol et hauteur, pour leur ombre et le contact avec le sol
+    DIM={'voiture':(4.6,1.9,1.4),'pickup':(5.2,2,1.7),'camion':(6,2.4,2.9),'remorque':(11.6,2.5,3.8),'campingcar':(7.2,2.4,3),'bus':(9,2.45,3),'tracteur':(4,2,2.3),'bateau':(5.8,2,1),'conteneur':(6,2.44,2.6),'foodtruck':(5.8,2.2,2.8),'caisse':(1.3,1.3,1.25),'tonneau':(.8,.8,1),'tente':(3.6,4.2,1.7),'auvent':(3.5,3.5,2.6),'cuve':(3.2,3.2,5),'benne':(2.2,1.3,1.3),'haie':(5,1.1,1.2),'buisson':(2.3,2.3,1.1),'statue':(1.4,1.4,3),'foin':(1.4,1.4,1.4),'fete':(4,4,5.5),'mur':(5,.4,2.4),'joshua':(2.4,2.4,4),'cactus':(.8,.8,3),'cloture':(5,.16,1.1),'lampadaire':(.2,.2,5.8),'poteau':(.25,.25,8.6),'gravats':(2,1.8,.6),'dino':(5,1.9,2.9),'table':(1.9,1.6,.75),'banc':(1.7,.5,.9),'sucre':(.6,.3,2.9),'mort':(1.6,1.6,4),'wagon':(1.8,1.1,1.3),'echaf':(4.9,1.6,3.6),'tapis':(5,1.6,1),'bananeG':(4.6,1.2,1.8)}
+    EM=[]
+    for q in d.get('obj',[]):
+        fo,x,y,t,a=q[0],q[1]*2,q[2]*2,q[3],q[4]; roc=fo[:3] in('roc','fal','ama')
+        if roc: L_,W_,h_=(2.1*t,.8*t,.95*t*q[6]) if fo=='falaise' else (1.65*t,1.6*t,.66*t*q[6]) if fo!='amas' else (1.5*t,1.4*t,.32*t)
+        elif fo in DIM: L_,W_,h_=[v*t for v in DIM[fo]]
+        else: continue
+        n_=10 if roc or fo in('cuve','buisson','statue','joshua','fete','mort') else 4; an_=[i*2*math.pi/n_+(0 if n_>4 else math.pi/4) for i in range(n_)]; k_=1 if n_>4 else math.sqrt(2); ca_,sa_=math.cos(a),math.sin(a); Pq=[(math.cos(v)*L_/2*k_/m,math.sin(v)*W_/2*k_/m) for v in an_]; EM.append((np.array([[x+u*ca_+v*sa_,y-u*sa_+v*ca_] for u,v in Pq]),h_,.62 if roc else .35 if fo in('fete','joshua','mort') else 1,.7 if fo in('joshua','mort','cloture') else 1))
+    ct=np.zeros((S,S),np.uint8)
+    for P,h_,_,_ in EM: cv2.fillConvexPoly(ct,np.int32(P*16),255,cv2.LINE_AA,4)
+    ao*=1-.40*np.clip(cv2.GaussianBlur(ct.astype(np.float32)/255,(0,0),2.4)*1.3,0,1)
     nt=n.copy(); nt[toit>0]=[0,1,0]
     for a,(az,el,cs,fs,ca,fa) in AMB.items():
         sun=np.array([np.sin(az)*np.cos(el),np.sin(el),np.cos(az)*np.cos(el)],np.float32); h=np.hypot(sun[0],sun[2]); dx,dz=sun[0]/h,sun[2]/h; ta=sun[1]/h; z=np.zeros_like(H); d_=1.6
@@ -52,6 +70,8 @@ for k,M in (('br',1.4678),('oasis',.85)):
                 for q in range(9): w=q*2*math.pi/9; cv2.ellipse(sa,(p(X+math.cos(w)*R*.5),p(Y+math.sin(w)*R*.5)),(p(R*.52),p(R*.13)),math.degrees(w),0,360,205,-1,cv2.LINE_AA,sh)
             else:
                 for u,v_,w in ((0,0,.80),(.42,.18,.48),(-.38,-.26,.46),(-.16,.44,.42),(.2,-.42,.42)): cv2.ellipse(sa,(p(X+(u*dx*et-v_*dz)*R),p(Y+(u*dz*et+v_*dx)*R)),(p(R*w*et),p(R*w)),an,0,360,205,-1,cv2.LINE_AA,sh)
+        for P,h_,red,fo_ in EM:
+            c_=P.mean(0); T_=(P-c_)*red+c_-np.array([dx,dz])*min(h_/ta,h_*4.2)/m; cv2.fillConvexPoly(sa,np.int32(cv2.convexHull(np.float32(np.vstack([P,T_])))[:,0]*16),int(215*fo_),cv2.LINE_AA,4)
         sa=cv2.GaussianBlur(sa,(0,0),1.5).astype(np.float32)/255; sa[toit>0]*=.0; om2*=1-sa*(.80-.26*np.clip((cv2.GaussianBlur(T.min(2),(0,0),6)-.35)/.3,0,1))
         ndl=np.clip(nt@sun,0,None); l=(lin(hexa(cs))*fs).astype(np.float32)[None,None]*(ndl*om2)[...,None]+(lin(hexa(ca))*fa).astype(np.float32)[None,None]*((.62+.38*nt[...,1])*ao)[...,None]
         c=T*l*1.25; c=c*(1+c*.2)/(1+c*.75)*.87; c=srgb(c); f=cv2.GaussianBlur(c,(0,0),2.2); c=np.clip(c+(c-f)*.35,0,1); o8=cv2.cvtColor((c*255+.5).astype(np.uint8),cv2.COLOR_RGB2BGR); cv2.imwrite(D+f'{k}-3d-{a}-hd.webp',o8,[cv2.IMWRITE_WEBP_QUALITY,76]); cv2.imwrite(D+f'{k}-3d-{a}.webp',cv2.resize(o8,(2048,2048),interpolation=cv2.INTER_AREA),[cv2.IMWRITE_WEBP_QUALITY,80]); print(k,a,os.path.getsize(D+f'{k}-3d-{a}-hd.webp')//1024,'Ko,',os.path.getsize(D+f'{k}-3d-{a}.webp')//1024,'Ko',flush=True)

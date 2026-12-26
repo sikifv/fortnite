@@ -1,30 +1,8 @@
-# deux textures qui se répètent : des feuilles, et le détail du sol (R herbe, G neige, B terre)
-import numpy as np,cv2,math
-D='/home/claude/drop/site/data/'; R=np.random.default_rng(8); S=512
-def rep(f,n):
-    I=np.zeros((S*3,S*3),np.float32)+.42
-    for _ in range(n):
-        x,y=R.uniform(0,S,2); a=f(); 
-        for i in (0,1,2):
-            for j in (0,1,2): a(I,x+i*S,y+j*S)
-    return I[S:2*S,S:2*S]
-def feuille():
-    l,w,an,c=R.uniform(26,44),R.uniform(10,17),R.uniform(0,360),float(np.clip(R.normal(.55,.2),.12,1))
-    def f(I,x,y): cv2.ellipse(I,((x,y),(l*1.12,w*1.3),an),max(0,c-.26),-1,cv2.LINE_AA); cv2.ellipse(I,((x,y),(l,w),an),c,-1,cv2.LINE_AA); cv2.line(I,(int(x-math.cos(math.radians(an))*l*.4),int(y-math.sin(math.radians(an))*l*.4)),(int(x+math.cos(math.radians(an))*l*.4),int(y+math.sin(math.radians(an))*l*.4)),min(1,c+.12),1,cv2.LINE_AA)
-    return f
-F=cv2.GaussianBlur(rep(feuille,1500),(0,0),.8); cv2.imwrite(D+'feuilles.webp',cv2.resize((F*255).astype(np.uint8),(256,256),interpolation=cv2.INTER_AREA),[cv2.IMWRITE_WEBP_QUALITY,88])
-def brin():
-    l,an,c=R.uniform(14,34),R.normal(-90,26),float(np.clip(R.normal(.5,.22),.05,1)); q=R.uniform(-9,9)
-    def f(I,x,y): x2,y2=x+math.cos(math.radians(an))*l,y+math.sin(math.radians(an))*l; cv2.polylines(I,[np.int32([[x,y],[(x+x2)/2+q*.4,(y+y2)/2],[x2+q,y2]])],False,c,2,cv2.LINE_AA)
-    return f
-def bruit(L):
-    a=np.zeros((S,S),np.float32)
-    for s,w in L: b=cv2.GaussianBlur(np.tile(R.normal(size=(S,S)).astype(np.float32),(3,3)),(0,0),s)[S:2*S,S:2*S]; a+=b/b.std()*w
-    return a/a.std()
-H=rep(brin,5200); H=(H-H.mean())/H.std()*.17+.5+bruit([(22,1)])*.05
-N=.5+bruit([(3,.5),(10,1),(26,1.2)])*.15; g=bruit([(1.1,1),(4,.8),(14,.7)]); T=.5+g*.13
-for _ in range(260):
-    x,y,r=R.uniform(0,S),R.uniform(0,S),R.uniform(2,6)
-    for i in (-S,0,S):
-        for j in (-S,0,S): cv2.circle(T,(int(x+i),int(y+j+1)),int(r),.22,-1,cv2.LINE_AA); cv2.circle(T,(int(x+i),int(y+j)),int(r),float(R.uniform(.55,.85)),-1,cv2.LINE_AA)
-T=cv2.GaussianBlur(T,(0,0),.8); o=np.dstack([T,N,H]); cv2.imwrite(D+'detail.webp',(np.clip(o,0,1)*255).astype(np.uint8),[cv2.IMWRITE_WEBP_QUALITY,80]); import os; print([os.path.getsize(D+n)//1024 for n in('feuilles.webp','detail.webp')],'Ko')
+# fabrique les 8 matières et les range dans deux grandes images (4 x 2 cases de 1024) : couleur relative, et relief
+import numpy as np,cv2,ctypes
+C=ctypes.CDLL('/tmp/ter/matieres.so'); fp=np.ctypeslib.ndpointer(np.float32,flags='C'); C.matiere.argtypes=[ctypes.c_int,fp,fp]; D='/home/claude/drop/site/data/'; A=np.zeros((2048,4096,3),np.uint8); B=A.copy(); vue=[]
+for k in range(8):
+    c=np.zeros((1024,1024,3),np.float32); n=c.copy(); C.matiere(k,c,n); c/=c.reshape(-1,3).mean(0); n[...,:2]=np.clip(n[...,:2],-1,1); lo,hi=np.percentile(n[...,2],[1,99]); n[...,2]=np.clip((n[...,2]-lo)/(hi-lo),0,1)
+    s=(slice(k//4*1024,k//4*1024+1024),slice(k%4*1024,k%4*1024+1024)); A[s]=np.clip(c[...,::-1]*.5*255+.5,0,255); B[s]=np.clip(np.dstack([n[...,2],n[...,1]*.5+.5,n[...,0]*.5+.5])*255+.5,0,255)
+    li=np.clip((n[...,0]*-.5+n[...,1]*-.4+.75),0,1.4)/.9; vue.append(np.clip(c*li[...,None]*np.float32([[.42,.60,.15],[.92,.95,1],[.93,.80,.62],[.60,.40,.23],[.58,.55,.53],[.64,.63,.61],[.55,.36,.2],[.33,.31,.32]][k])*255,0,255)[...,::-1])
+cv2.imwrite(D+'sol-couleur.webp',A,[cv2.IMWRITE_WEBP_QUALITY,80]); cv2.imwrite(D+'sol-relief.webp',B,[cv2.IMWRITE_WEBP_QUALITY,84]); cv2.imwrite('/tmp/k.jpg',cv2.resize(np.vstack([np.hstack(vue[:4]),np.hstack(vue[4:])]),(2000,1000),interpolation=3),[1,93])

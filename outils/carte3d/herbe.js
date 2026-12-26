@@ -1,7 +1,7 @@
 // L'herbe, les fleurs et les cailloux : un tapis qui suit la caméra, entièrement placé par la carte graphique. Rien n'est calculé par le processeur.
 import * as THREE from 'three';
 const alea = g => () => (g = (g * 16807) % 2147483647) / 2147483647;
-export function tapis({ COM, UT, H, N, L }) {
+export function tapis({ COM, UT, H, N, L, tel }) {
   const haut = new THREE.DataTexture(H, N, N, THREE.RedFormat, THREE.FloatType); haut.needsUpdate = true;
   const VS = COM + /* glsl */`precision highp float;uniform sampler2D tH,tS1,tS2,tB,tI,tL,tA;uniform vec3 uSo,uCi,uPS,uPT,uPR,uPN;uniform vec2 uC;uniform float uNuit,uPas,uNb,uRay,uTrou,uL,uHa;varying vec3 vC;
 float hh(vec2 p){p=(p+uL*.5)*(${(N).toFixed(1)}/uL)-.5;p=clamp(p,0.,${(N - 1.01).toFixed(2)});ivec2 i=ivec2(p);vec2 f=p-vec2(i);float a=texelFetch(tH,i,0).r,b=texelFetch(tH,i+ivec2(1,0),0).r,c=texelFetch(tH,i+ivec2(0,1),0).r,d=texelFetch(tH,i+ivec2(1,1),0).r;return mix(mix(a,b,f.x),mix(c,d,f.x),f.y);}
@@ -20,7 +20,7 @@ vC=lum(co,so*(.90+.34*t.x),ci*(.80+.35*t.x));gl_Position=projectionMatrix*viewMa
   const CAIL = /* glsl */`void main(){${DEBUT}
 float k=max(max(a.b*.55,b.r*.75),max(a.g*.16,a.r*.07));if(r2.x>k*.62)return;float s=mix(.035,.30,pow(r2.y,5.))*fo,an=r.y*6.283,c=cos(an),q=sin(an);vec3 p=position*vec3(1.,.62,.8)*s;p.xz=mat2(c,q,-q,c)*p.xz;vec3 nn=normal*vec3(1.,1.4,1.2);nn.xz=mat2(c,q,-q,c)*nn.xz;nn=normalize(nn);vP=vec3(w.x,hh(w),w.y)+p+vec3(0.,s*.12,0.);
 float so=textureLod(tL,u,0.).r,ci=textureLod(tA,u,1.).r*1.2;vec3 co=uPR*mix(.75,1.2,r.x);if(a.r>.5)co=mix(co,uPN,smoothstep(.2,.7,nn.y));co=mix(co,co*mix(vec3(1.),uPT/uPR,.35),step(.4,a.b));vC=lum(co,so*(.15+1.1*max(dot(nn,uSol),0.)),ci*(.55+.5*nn.y));gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);}`;
-  const g = new THREE.Group(), A = nappe(brins(10, 2, .33, .016, 77), HERBE, { pas: .42, nb: 150, ha: .52 }, 1), B = nappe(brins(8, 1, .85, .050, 31), HERBE, { pas: 1.25, nb: 176, trou: 24, ha: .60 }, 1), ico = new THREE.IcosahedronGeometry(1, 0); { const p = ico.attributes.position, a = alea(5), v = {}; for (let i = 0; i < p.count; i++) { const k = [p.getX(i), p.getY(i), p.getZ(i)].map(q => q.toFixed(2)).join(); const s = v[k] ||= .78 + a() * .4; p.setXYZ(i, p.getX(i) * s, p.getY(i) * s, p.getZ(i) * s); } ico.computeVertexNormals(); }
-  const ci = new THREE.InstancedBufferGeometry(); ci.setAttribute('position', ico.attributes.position); ci.setAttribute('normal', ico.attributes.normal); const Cc = nappe(ci, CAIL, { pas: 1.15, nb: 112 }, 0); g.add(A, B, Cc); g.visible = false;
+  const g = new THREE.Group(), A = nappe(brins(10, 2, .33, .016, 77), HERBE, { pas: .42, nb: tel ? 84 : 150, ha: .52 }, 1), B = nappe(brins(8, 1, .85, .050, 31), HERBE, { pas: 1.25, nb: tel ? 92 : 176, trou: tel ? 14 : 24, ha: .60 }, 1), ico = new THREE.IcosahedronGeometry(1, 0); { const p = ico.attributes.position, a = alea(5), v = {}; for (let i = 0; i < p.count; i++) { const k = [p.getX(i), p.getY(i), p.getZ(i)].map(q => q.toFixed(2)).join(); const s = v[k] ||= .78 + a() * .4; p.setXYZ(i, p.getX(i) * s, p.getY(i) * s, p.getZ(i) * s); } ico.computeVertexNormals(); }
+  const ci = new THREE.InstancedBufferGeometry(); ci.setAttribute('position', ico.attributes.position); ci.setAttribute('normal', ico.attributes.normal); const Cc = nappe(ci, CAIL, { pas: 1.15, nb: tel ? 50 : 112 }, 0); g.add(A, B, Cc); g.visible = false;
   return { g, haut, A, B, Cc, maj(p, cible, y0) { const v = y0 < 260; g.visible = v; if (!v) return; const dx = cible.x - p.x, dz = cible.z - p.z, l = Math.hypot(dx, dz) || 1; for (const m of [A, B, Cc]) { const R = m.userData.u.uRay.value, av = Math.min(l, R * .62 + y0 * .35); m.userData.u.uC.value.set(p.x + dx / l * av, p.z + dz / l * av); } A.visible = y0 < 60; Cc.visible = y0 < 90; } };
 }

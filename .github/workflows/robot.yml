@@ -24,6 +24,8 @@ jobs:
       url: ${{ steps.site.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main # toujours les dernières données, même si ce passage a attendu le précédent
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x

@@ -1,0 +1,20 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Essai 3D</title><style>body{margin:0;background:#0b1530;color:#fff;font:15px/1.5 system-ui,sans-serif;overflow:hidden}#b{position:fixed;inset:0}#t{position:fixed;left:14px;top:14px;max-width:560px;padding:12px 16px;border-radius:12px;background:#0d0d13e6;white-space:pre-wrap;z-index:2}</style><div id="b"></div><div id="t">Mesure en cours, ne touche à rien pendant 10 secondes.</div>
+<script>
+const dit = t => { document.getElementById('t').textContent = t; }, V = Date.now();
+(async () => {
+  const R = window.R = {}; try {
+    const g = document.createElement('canvas').getContext('webgl2'); R.webgl2 = !!g; if (g) { const x = g.getExtension('WEBGL_debug_renderer_info'); R.puce = g.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : g.RENDERER); }
+    R.ecran = [innerWidth, innerHeight, devicePixelRatio]; R.nav = navigator.userAgent.replace(/.*?(Chrome|Firefox|Version|Edg|OPR)\//, '$1/').slice(0, 60);
+    // cadence de l'écran, page vide
+    const cadence = ms => new Promise(ok => { let n = 0, t0 = performance.now(), pire = 0, av = t0; const f = t => { n++; pire = Math.max(pire, t - av); av = t; t - t0 < ms ? requestAnimationFrame(f) : ok([Math.round(n * 1000 / (t - t0)), Math.round(pire)]); }; requestAnimationFrame(f); }); R.vide = await cadence(1200);
+    const s = document.createElement('script'); s.src = 'carte3d.js?v=' + V; await new Promise((ok, non) => { s.onload = ok; s.onerror = non; document.head.append(s); });
+    const b = await createImageBitmap(await (await fetch('br-3d.png?v=' + V)).blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }), c = new OffscreenCanvas(512, 512), q = c.getContext('2d', { willReadFrequently: true }); q.drawImage(b, 0, 0); const D = q.getImageData(0, 0, 512, 512).data, H = new Float32Array(262144); for (let i = 0; i < H.length; i++) H[i] = (D[i * 4] * 256 + D[i * 4 + 1]) / 100 - 100;
+    const t1 = performance.now(), m = window.m = Carte3D.monte(document.getElementById('b'), { M: 1.4678, H, biais: 1.7, centre: [860, 1010], mers: { jour: '#14407f', soir: '#1a2352', nuit: '#07174a' }, img: a => `br-3d-${a}.webp?v=${V}`, grain: 'grain.webp?v=' + V, icones: 'icones-10.webp', fige: 1, leger: /leger/.test(location.hash) ? true : undefined }); await m.pret; R.ouverture = Math.round(performance.now() - t1); R.logiciel = m.logiciel;
+    const L = []; for (let i = 0; i < 900; i++) L.push([260 + (i * 617) % 1200, 260 + (i * 389) % 1300, null]); m.objets('coffre', L);
+    // en mouvement : combien d'images, et combien de temps la carte graphique met vraiment par image
+    const gl = m.R.getContext(), px = new Uint8Array(4); let C = []; for (let i = 0; i < 12; i++) { const t = performance.now(); m.cam.position.x += 2; m.pas(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); C.push(performance.now() - t); await new Promise(r => setTimeout(r, 30)); } C.sort((a, b) => a - b); R.msImage = +C[6].toFixed(1); R.msPire = +C.at(-1).toFixed(1);
+    let k = 1; const tourne = () => { if (!k) return; m.cam.position.x += 3; m.pas(); requestAnimationFrame(tourne); }; requestAnimationFrame(tourne); R.mouvement = await cadence(4000); k = 0; R.taille = [m.R.domElement.width, m.R.domElement.height]; R.fini = 1;
+  } catch (e) { R.erreur = String(e?.message || e?.type || e).slice(0, 300); R.fini = 1; }
+  dit(`Copie ces lignes à Claude :\nCarte : ${R.puce || 'aucune'}\nSans la 3D : ${R.vide} images/s, pire pause en ms\nAvec la 3D : ${R.mouvement} images/s, pire pause en ms\nTemps par image : ${R.msImage} ms (pire ${R.msPire})\nOuverture : ${R.ouverture} ms, ${R.taille}, ${R.logiciel ? 'processeur' : 'carte graphique'}\n${R.nav}${R.erreur ? '\nErreur : ' + R.erreur : ''}`);
+})();
+</script></html>

@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+  <PropertyGroup><TargetFramework>net10.0</TargetFramework><OutputType>Exe</OutputType><AssemblyName>lecteur</AssemblyName><Nullable>disable</Nullable><ImplicitUsings>enable</ImplicitUsings><LangVersion>latest</LangVersion><AllowUnsafeBlocks>true</AllowUnsafeBlocks><EnableDefaultCompileItems>false</EnableDefaultCompileItems><NoWarn>$(NoWarn);CS8632;CS0649;CS0169;IL2026;IL2067;IL2070;IL2072;IL2075;IL3050;CA1416</NoWarn><InvariantGlobalization>true</InvariantGlobalization><RunAOTCompilation>true</RunAOTCompilation><PublishTrimmed>true</PublishTrimmed><TrimMode>partial</TrimMode><JsonSerializerIsReflectionEnabledByDefault>true</JsonSerializerIsReflectionEnabledByDefault><WasmStripILAfterAOT>true</WasmStripILAfterAOT><WasmEnableWebcil>true</WasmEnableWebcil><CompressionEnabled>false</CompressionEnabled><WasmFingerprintAssets>false</WasmFingerprintAssets><DebugType>none</DebugType><EmccMaximumHeapSize>2147483648</EmccMaximumHeapSize></PropertyGroup>
+  <ItemGroup>
+    <TrimmerRootAssembly Include="lecteur" />
+    <Compile Include="*.cs;bibliotheque/src/FortniteReplayReader/**/*.cs;bibliotheque/src/Unreal.Core/**/*.cs;bibliotheque/src/Unreal.Encryption/**/*.cs;bibliotheque/src/OozSharp/**/*.cs" />
+  </ItemGroup>
+</Project>

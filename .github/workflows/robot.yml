@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths-ignore: ['donnees/**', 'robot/etat/**', 'robot/resultats/**']
+    paths-ignore: ['donnees/**', 'robot/etat/**', 'robot/resultats/**', 'robot/objets/**']
 permissions:
   contents: write
   pages: write
@@ -43,7 +43,7 @@ jobs:
         run: |
           git config user.name "robot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A donnees robot/etat robot/resultats
+          mkdir -p robot/objets; git add -A donnees robot/etat robot/resultats robot/objets
           git diff --cached --quiet && exit 0
           git commit -q -m "Mise à jour automatique"
           for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done

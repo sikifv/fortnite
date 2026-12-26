@@ -552,6 +552,7 @@ button:not(:disabled):active{scale:.97}button{transition-property:color,backgrou
 [data-saison=printemps] :is(.acc>h2,.acl h2,.nfh){width:fit-content;max-width:100%;padding:5px 13px;margin-left:-13px;border-radius:12px;background:#f7fcf1d9}[data-saison=printemps] #page .nfh h2{padding:0;margin:0!important;background:none}
 #m3.avecE .m3g.amb{display:none}
 #m3.avecE .m3p.al{display:none}@media(max-width:900px){#m3e{background:#0d0d13f7}}
+#menu .moi .ver{font-size:11px;opacity:.65}
 </style>
 <script>
 // Les fonds animés : un petit spectacle par saison, sur un seul canevas léger derrière l'appli (et un devant, sur l'accueil, en hiver)
@@ -864,7 +865,7 @@ const joursV = L => { const j = L.map(q => dt(q)).filter((d, i, a) => !i || d.to
 const M3D = { c: null, k: null, pr: null, jid: null, t: 0, joue: 0, v: 4, cle: {}, etat: '' }, REL3 = {
   br: { biais: 1.7, centre: [860, 1010], mers: { jour: '#14407f', soir: '#1a2352', nuit: '#07174a' } },
   oasis: { biais: .8, centre: [1110, 1240], mers: { jour: '#284f95', soir: '#1b2560', nuit: '#0b2474' }, note: 'Relief reconstruit d\'après les positions des joueurs dans 16 games : juste à 1 ou 2 m près là où ça joue, plus flou à l\'ouest.' } };
-const e3 = () => { const o = E.m3 ||= {}; o.k = REL3[o.k] ? o.k : 'br'; o.amb ||= 'jour'; o.non ||= {}; return o; };
+const e3 = () => { const o = E.m3 ||= {}; o.k = REL3[o.k] ? o.k : 'br'; o.amb ||= 'jour'; o.non ||= {}; if (!o.d2) { o.d2 = 1; delete o.non.decor; } return o; };
 const CAL3 = [['villes', 'Villes'], ['coffre', 'Coffres'], ['c100', 'Coffres 100 %'], ['baril', 'Barils'], ['camion', 'Slurp trucks'], ['drop', 'Mon drop'], ['plan', 'Gameplan'], ['decor', 'Arbres et bâtiments'], ['jeu', 'Ma game']];
 { const m = document.createElement('main'); m.id = 'm3'; m.hidden = true; m.innerHTML = '<div id="m3v"></div><div id="m3h"></div><div id="m3b"></div><div id="m3i" role="status"></div><div id="m3c"><i></i><p>Je construis la map</p></div>'; $('page').after(m); }
 const F3 = {"carte3d.js":"carte3d.96541a7b.js","grain.webp":"grain.f36d1d14.webp","br-3d.png":"br-3d.94c7b4bf.png","br-3d-jour.webp":"br-3d-jour.0a8a91d3.webp","br-3d-soir.webp":"br-3d-soir.5b781ead.webp","br-3d-nuit.webp":"br-3d-nuit.f5ad1d26.webp","br-decor.json":"br-decor.8b6f91c4.json","oasis-3d.png":"oasis-3d.d3936b0a.png","oasis-3d-jour.webp":"oasis-3d-jour.c59eb478.webp","oasis-3d-soir.webp":"oasis-3d-soir.5e2533e7.webp","oasis-3d-nuit.webp":"oasis-3d-nuit.7d764011.webp","oasis-decor.json":"oasis-decor.3155d96b.json"}, u3 = n => M3D.ess ? `data/${n}?${Date.now()}` : `data/v/${F3[n]}`; // chaque version d'un fichier de la map a son propre nom : ni le serveur ni le navigateur ne peuvent plus ressortir une vieille copie
@@ -923,7 +924,7 @@ function bas3() { // en bas : l'aide, ou les commandes de la game
   if (m.logiciel || M3D.lent) h = `<div class="m3p al"><p><b>Ça rame ?</b> ${m.logiciel ? 'Ton navigateur dessine la 3D sans ta carte graphique.' : 'Vérifie que ton navigateur utilise bien ta carte graphique.'} Ouvre ses paramètres, cherche « accélération », active la ligne, puis relance-le.</p></div>` + h;
   $('m3b').innerHTML = `${h}<p class="m3a">${m.mode === 'sol' ? '' : tel ? 'Un doigt pour bouger, deux pour tourner et zoomer, double appui pour voir depuis le sol.' : '<b>Glisse</b> pour bouger, <b>clic droit</b> pour tourner, <b>molette</b> pour zoomer, <b>double-clic</b> pour voir depuis le sol.'}${REL3[M3D.k]?.note && m.mode !== 'sol' ? ` ${REL3[M3D.k].note}` : ''} <span id="m3f">${etat3()}</span></p>`;
 }
-const etat3 = () => { const m = M3D.c; if (!m) return ''; const p = m.logiciel ? 'sans carte graphique' : /ANGLE \([^,]*, ?(?:ANGLE Metal Renderer: )?([^(,]+?)(?= \(0x| Direct3D| OpenGL| vs_|,|\)|$)/.exec(m.puce)?.[1] || m.puce.slice(0, 40); return `${m.fps ? m.fps + ' images/s, ' : ''}${esc(p)}`; };
+const etat3 = () => { const m = M3D.c; if (!m) return ''; const p = m.logiciel ? 'sans carte graphique' : /ANGLE \([^,]*, ?(?:ANGLE Metal Renderer: )?([^(,]+?)(?= \(0x| Direct3D| OpenGL| vs_|,|\)|$)/.exec(m.puce)?.[1] || m.puce.slice(0, 40); return `${m.fps ? m.fps + ' images/s, ' : ''}${esc(p)}, ${verT}`; };
 setInterval(() => { const e = $('m3f'); if (e && M3D.c && !document.hidden) { const t = etat3(); if (e.textContent !== t) e.textContent = t; } }, 1000);
 const NOM3 = { coffre: 'Coffre', c100: 'Coffre 100 %', baril: 'Baril de shield', camion: 'Slurp truck', cuve: 'Slurp tank' };
 function bulle3(b, X, Y) { let i = $('m3o'); if (!b) { i?.classList.remove('on'); return; } if (!i) { i = document.createElement('div'); i.id = 'm3o'; $('m3').append(i); } const h = b.p[3], r = $('m3').getBoundingClientRect(); i.innerHTML = `<b>${NOM3[b.k]}</b>${h == null ? '' : h > 3 ? `<span>${Math.round(h)} m au-dessus du sol : ${h < 6 ? 'premier étage ou toit bas' : `vers le ${Math.max(2, Math.round(h / 3.84))}e étage`}</span>` : h < -3 ? `<span>${Math.round(-h)} m sous le relief : grotte, tunnel ou creux</span>` : '<span>Au niveau du sol</span>'}`; i.style.transform = `translate(${Math.min(r.width - 210, X - r.left + 14)}px,${Math.max(8, Y - r.top - 56)}px)`; i.classList.add('on'); }
@@ -1123,11 +1124,13 @@ async function chercheF() {
   })().finally(() => { charD = null; });
 }
 // La dernière version arrive toute seule : au lancement, si une plus récente est en ligne, on la charge ; en cours d'utilisation, un bouton la propose
-const VERSION = '261226085824'; let toucheV = 0; addEventListener('pointerdown', () => { toucheV = 1; }, { once: true, capture: true });
+const VERSION = '261226090046'; let toucheV = 0; addEventListener('pointerdown', () => { toucheV = 1; }, { once: true, capture: true });
+const verT = VERSION.length === 12 ? `version du ${VERSION.slice(4, 6)}/${VERSION.slice(2, 4)}, ${VERSION.slice(6, 8)} h ${VERSION.slice(8, 10)}` : 'version de test', relance = v => location.replace(location.pathname + '?' + v + location.hash); // une adresse neuve : la mémoire du navigateur ne peut pas ressortir l'ancienne page
+if (/^\?\d{12}$/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash);
 async function versionA() {
   if (!/^http/.test(location.protocol) || VERSION.length !== 12) return; const lu = v => { try { return v ? sessionStorage.setItem('majv', v) : sessionStorage.getItem('majv'); } catch { return null; } };
   try { const v = (await (await fetch('data/version.txt?' + Date.now(), { cache: 'no-store' })).text()).trim(); if (!/^\d{12}$/.test(v) || v <= VERSION || $('majb')) return; const t = await (await fetch(location.pathname + location.search, { cache: 'reload' })).text(); if (!t.includes(`VERSION = '${v}'`)) { setTimeout(versionA, 4e4); return; } // le serveur ressort encore l'ancienne page : on repasse bientôt
-    if (!toucheV && performance.now() < 25e3 && lu() !== v) { lu(v); return location.reload(); } const b = document.createElement('button'); b.id = 'majb'; b.textContent = 'Nouvelle version prête, recharger'; b.onclick = () => location.reload(); document.body.append(b); } catch { }
+    if (!toucheV && performance.now() < 25e3 && lu() !== v) { lu(v); return relance(v); } const b = document.createElement('button'); b.id = 'majb'; b.textContent = 'Nouvelle version prête, recharger'; b.onclick = () => relance(v); document.body.append(b); } catch { }
 }
 versionA(); setInterval(() => { if (!document.hidden) versionA(); }, 6e5);
 setInterval(() => { if (!document.hidden) chercheF(); }, 6e5); document.addEventListener('visibilitychange', () => { if (!document.hidden) chercheF(); });
@@ -1873,7 +1876,7 @@ function son(k) {
 document.addEventListener('click', e => { const b = e.target.closest?.('button,a,select,[data-qui]'); if (!b || b.disabled) return; const d = b.dataset; if (d.sons || d.anim) return; son(d.eto ? b.getAttribute('aria-pressed') === 'true' ? 'off' : 'etoile' : d.vue ? 'nav' : 'clic'); }, true);
 // Qui utilise l'appli : son pseudo s'affiche en haut à gauche. Avec un code d'accès, c'est automatique.
 const TEAMN = [['sikïifv', 'eab19bf81378'], ['astra', '4e040ffbc372'], ['nougat', 'dde9684aaafb']], moi = () => { const n = ACC?.M ? 'sikïifv' : ACC?.nom || E.moi || ''; return TEAMN.find(([t]) => norme(t).replace(/i+/g, 'i') === norme(n).replace(/i+/g, 'i'))?.[0] || n; }, moiId = () => TEAMN.find(([t]) => t === moi())?.[1] || TEAMN[0][1];
-const enTete = () => `<div class="moi"><strong ${ACC?.M || ACC?.nom ? '' : 'data-qui="1" role="button" tabindex="0" title="Changer de pseudo"'}>${esc(moi() || 'Ton pseudo')}</strong><em>siki data app</em></div>`;
+const enTete = () => `<div class="moi"><strong ${ACC?.M || ACC?.nom ? '' : 'data-qui="1" role="button" tabindex="0" title="Changer de pseudo"'}>${esc(moi() || 'Ton pseudo')}</strong><em>siki data app</em><em class="ver">${verT}</em></div>`;
 function quiEs() {
   if ($('qui')) return; const F = document.createElement('form'); F.id = 'qui'; F.innerHTML = `<div role="dialog" aria-modal="true" aria-labelledby="quit"><h1 id="quit">C'est qui ?</h1><p>Ton pseudo s'affichera en haut de l'appli.</p><div class="qs">${TEAMN.map(([n]) => `<button type="button" data-moi="${n}">${n}</button>`).join('')}</div><input id="quin" maxlength="24" placeholder="Un autre pseudo" aria-label="Un autre pseudo" autocomplete="off" spellcheck="false" value="${esc(TEAMN.some(([n]) => n === moi()) ? '' : moi())}"><button>Valider</button></div>`; document.body.append(F);
   const ok = n => { n = n.trim(); if (!n) return $('quin').focus(); E.moi = n; prJ = -1; sauve(); F.remove(); son('on'); menu(); if (E.vue === 'accueil' || E.vue === 'pr') affiche(); }; F.onsubmit = e => { e.preventDefault(); ok($('quin').value); }; F.onclick = e => { const b = e.target.closest('[data-moi]'); if (b) ok(b.dataset.moi); else if (e.target === F && E.moi) F.remove(); }; F.onkeydown = e => { if (e.key === 'Escape' && E.moi) F.remove(); }; F.querySelector('button').focus({ preventScroll: true });

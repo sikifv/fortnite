@@ -12,14 +12,16 @@
   async function ouvre(k, chemin, u) { return flux(new Uint8Array(await S.decrypt({ name: 'AES-GCM', iv: u.slice(0, 12), additionalData: T.encode(chemin) }, await aes(k), u.slice(12))), new DecompressionStream('deflate')); }
   const chef = c => pbk(net(c), 'sikiifv-chef', 300000), porte = c => pbk(net(c), 'sikiifv-porte', 100000);
   const code = async (M, n) => joli([...(await hm(M, 'membre|' + nom(n))).slice(0, 12)].map(b => A[b & 31]).join(''));
-  async function acces(M, L) { // L : noms des membres. Rend la clé du site et le fichier public acces.json
-    const N = [...new Map(L.map(n => [nom(n), n.trim()])).values()], K = await hm(M, 'site|' + N.map(nom).sort().join('\n')), m = []; for (const n of N) m.push([n, b64(await ferme(await porte(await code(M, n)), 'porte', K))]);
-    return { K, fichier: { v: 1, m, c: b64(await ferme(await hm(M, 'chef'), 'porte', K)) } };
+  // comptes : la clé d'un rôle pour une époque. L'appli du chef les dépose dans la base, le robot s'en sert pour emballer les clés du site
+  const role = async (M, r, e) => b64(await hm(M, `acces-${r}|${e}`)), ouvreR = async (cle, w) => ouvre(d64(cle), 'porte', d64(w));
+  async function acces(M, L, e = 0) { // L : noms des membres, e : époque des comptes. Rend la clé du site, celle de l'accueil des membres et le fichier public acces.json
+    const N = [...new Map(L.map(n => [nom(n), n.trim()])).values()], K = await hm(M, 'site|' + N.map(nom).sort().join('\n') + (e ? '|e' + e : '')), Ka = await hm(M, 'accueil|' + e), m = []; for (const n of N) m.push([n, b64(await ferme(await porte(await code(M, n)), 'porte', K))]);
+    return { K, Ka, fichier: { v: 1, m, c: b64(await ferme(await hm(M, 'chef'), 'porte', K)), a: { e, v: b64(await ferme(d64(await role(M, 'vip', e)), 'porte', K)), m: b64(await ferme(d64(await role(M, 'membre', e)), 'porte', Ka)) } } };
   }
   async function entre(c, f) { // essaie un code : membre, puis chef. null si aucun ne marche
     if (net(c).length < 8) return null; const p = await porte(c); for (const [n, w] of f.m) try { return { K: await ouvre(p, 'porte', d64(w)), nom: n }; } catch { }
     try { const M = await chef(c); return { K: await ouvre(await hm(M, 'chef'), 'porte', d64(f.c)), nom: null, M }; } catch { return null; }
   }
   const neuf = () => joli([...crypto.getRandomValues(new Uint8Array(24))].map(b => A[b & 31]).join(''));
-  globalThis.Serrure = { chef, code, acces, entre, ferme, ouvre, neuf, net, archives: M => hm(M, 'archives') };
+  globalThis.Serrure = { role, ouvreR, chef, code, acces, entre, ferme, ouvre, neuf, net, archives: M => hm(M, 'archives') };
 })();

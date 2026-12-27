@@ -11,5 +11,5 @@ Drop calculator, gameplans, tournois, statistiques, spawns et finales Fortnite.
 - **Joueurs suivis** : `robot/base/joueurs.json`.
 - **À refaire à la main** : à chaque nouveau chapitre, caler la nouvelle map et mettre les armes à jour.
 
-Sources : classements [Osirion](https://osirion.gg), replays api-fortnite.com, armes [Fortnite Wiki](https://fortnite.weirdgloop.org/) (CC BY-NC-SA 3.0), noms de villes en police Signika (OFL, `data/villes-licence.txt`), 3D avec [three.js](https://threejs.org/) (MIT, `data/carte3d-licence.txt`). Lecture des replays : [FortniteReplayDecompressor](https://github.com/Shiqan/FortniteReplayDecompressor) (MIT), modifié.
+Sources : classements [Osirion](https://osirion.gg), replays, armes et loot pool [api-fortnite.com](https://api-fortnite.com), noms de villes en police Signika (OFL, `data/villes-licence.txt`). Lecture des replays : [FortniteReplayDecompressor](https://github.com/Shiqan/FortniteReplayDecompressor) (MIT), modifié.
 Projet de fan, sans lien avec Epic Games.

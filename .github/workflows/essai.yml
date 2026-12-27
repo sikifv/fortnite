@@ -1,0 +1,15 @@
+name: Essai armes
+on:
+  push:
+    branches: [essai-armes]
+permissions:
+  contents: read
+jobs:
+  e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - run: node essai.mjs
+        env:
+          CLE: ${{ secrets.CLE_API_FORTNITE }}

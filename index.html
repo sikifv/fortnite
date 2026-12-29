@@ -1166,7 +1166,7 @@ async function chercheF() {
 }
 // La dernière version arrive toute seule : au lancement, si une plus récente est en ligne, on la charge ; en cours d'utilisation, un bouton la propose
 document.addEventListener('click', e => { const b = e.target.closest?.('[data-langue]'); if (b) { e.stopPropagation(); parle(b.dataset.langue); } }, true);
-const VERSION = '261229051605'; let toucheV = 0; addEventListener('pointerdown', () => { toucheV = 1; }, { once: true, capture: true });
+const VERSION = '261229052758'; let toucheV = 0; addEventListener('pointerdown', () => { toucheV = 1; }, { once: true, capture: true });
 const verT = VERSION.length === 12 ? `version du ${VERSION.slice(4, 6)}/${VERSION.slice(2, 4)}, ${VERSION.slice(6, 8)} h ${VERSION.slice(8, 10)}` : 'version de test', relance = v => location.replace(location.pathname + '?' + v + location.hash); // une adresse neuve : la mémoire du navigateur ne peut pas ressortir l'ancienne page
 if (/^\?\d{12}$/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash);
 let cacheA = 0; document.addEventListener('visibilitychange', () => { if (document.hidden) cacheA = Date.now(); else if (cacheA && Date.now() - cacheA > 2e4) versionA(1); }); // on revient sur l'appli après une absence : on prend tout de suite la dernière version

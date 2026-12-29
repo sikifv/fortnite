@@ -46,6 +46,9 @@
     for (const i in V) { let b = []; for (const c of V[i]) { const g = V[i].filter(d => dist(c.p, d.p) < 300); if (g.length > b.length) b = g; } const p = [0, 1, 2].map(a => med(b.map(c => c.p[a]))), [x, y] = XY(T, p[0], p[1]); let h = -1; for (let a = -1; a < 2; a++) for (let e = -1; e < 2; e++) for (const n of G[cle(x + a * 4, y + e * 4)] || []) if (K[n][5] !== 'c' && Math.hypot(K[n][0] - x, K[n][1] - y) < .8 && (K[n][4] == null || Math.abs(K[n][4] - p[2]) < 120)) h = n; if (h < 0) { h = K.push([x, y, b[0].k, 0, p[2]]) - 1; met(K[h], h); } K[h][3] += b.length; }
     return K.filter(k => vus ? k[3] > 0 : k[5] !== 'c' || !K.some(q => q[5] !== 'c' && q[2] !== 1 && Math.hypot(q[0] - k[0], q[1] - k[1]) < 3)); // posé d'après une capture : dès qu'une game l'ouvre, la position exacte prend la place
   }
+  // ce qu'on ose afficher : rien hors de l'image de la map (le jeu y range des objets que personne ne peut atteindre en game), et dès 20 games complètes, seulement les coffres ouverts dans 2 games ou plus
+  const dedans = (x, y) => x >= 0 && y >= 0 && x <= 2048 && y <= 2048, propre = (K, completes) => { const S = []; for (const k of [...K].sort((a, b) => b[3] - a[3])) { if (!dedans(k[0], k[1]) || completes >= 20 && k[3] < 2) continue;
+      const d = S.find(q => (q[2] === 1) === (k[2] === 1) && Math.hypot(q[0] - k[0], q[1] - k[1]) < 1 && (q[4] == null || k[4] == null || Math.abs(q[4] - k[4]) < 100)); if (d) d[3] += k[3]; else S.push([...k]); } return S; }; // deux points à moins d'un mètre et demi, à la même hauteur : c'est le même coffre
   // objets de décor : on sait quand, pas où. Le même objet touché dans 3 games ou plus : le seul endroit où il y avait un joueur à chaque fois.
   function croise(J, min = 3, R0 = 45, exact = null) {
     const O = {}; J.forEach((j, g) => { for (const o of j.o || []) if (o.c && !(exact && exact.has(o.i))) (O[o.i] ??= { k: o.k, v: [] }).v.push(o.c); }); const S = [];
@@ -84,5 +87,5 @@
     const cm = f => { const G = tous.filter(o => o.nc > 0 && (o.d < 180) === f); return [G.length, med2(G.map(o => o.e)), med2(G.map(o => o.t1).filter(t => t != null)), med2(G.map(o => o.c45))]; };
     return { st, vif: cm(false), mort: cm(true), P: P.filter(o => fin.size ? fin.has(o.g) : o.rk || pc(o) <= .5).sort((a, b) => fin.has(b.g) - fin.has(a.g) || !!b.rk - !!a.rk || pc(a) - pc(b)).slice(0, 420) };
   }
-  R.Analyse = { XY, drops, plans, decor, repare, equipes, finale, base, croise };
+  R.Analyse = { dedans, propre, XY, drops, plans, decor, repare, equipes, finale, base, croise };
 })(typeof window === 'undefined' ? globalThis : window);

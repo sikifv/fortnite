@@ -18,13 +18,14 @@ pip install playwright --break-system-packages   # si besoin
 PHRASE='…' ./donnees-essai.sh && ./construit.sh
 (setsid ./serveur.sh >/dev/null 2>&1 &)
 python3 essais/profil.py        # navigateur avec des games déjà lues
-bash essais/base.sh             # fausse base, seulement pour 260 et 261
+bash essais/base.sh             # fausse base, seulement pour 260, 261 et 298 (demande psycopg2-binary)
 ```
 
 ## Les essais
 | Essai | Ce qu'il contrôle |
 |---|---|
 | 291 | Mes stats : scrims par session, dans leur onglet, à part des cups et des cups skin |
+| 298 | Offres : limites du compte gratuit comptées par la base, aperçu du chef, ouverture, fermeture, panne, vrais replays (demande `base.sh`) |
 | 297 | Heatmaps : finales seulement, games lues et date, nouvelle saison |
 | 296 `[perfXX locale]` | Mes stats et Finales : qui, quelle cup, équipes, trajets, spawns |
 | 295 `[perfXX locale]` | Review : tendances justes, éliminations sur la map, aucun conseil nulle part |
@@ -45,4 +46,5 @@ bash essais/base.sh             # fausse base, seulement pour 260 et 261
 - Le navigateur d'essai doit être en `locale='fr-FR'`, sinon il part sur la page anglaise.
 - Le robot (`robot/`) tourne dans GitHub Actions. Un envoi remet le site en ligne vite, sans relire l'agenda ; pour un passage complet : `gh api -X POST repos/sikifv/fortnite/actions/workflows/robot.yml/dispatches -f ref=main`.
 - Le dépôt et ses journaux sont publics : aucune clé, aucune donnée privée, jamais la réponse de `/v1/aes`.
+- **Offres** : la base (`outils/comptes/offres.sql`) compte les drops et reviews des comptes gratuits (`utilise`), l'interrupteur `site.offres` est dans la page Membres du chef. Ouvert, le robot prépare pour eux `donnees/m/` avec tout sauf l'AI Gameplan. Une limite se change dans `par_jour`. Le calcul reste fait dans le navigateur : la limite arrête une personne normale, pas un technicien ; l'AI Gameplan, lui, est vraiment fermé à clé.
 - **Nouvelle saison** : le robot la voit à la version du jeu (`S.vie.sais`). Coffres Battle Royale, heatmaps, loot et zones repartent à zéro, les premières cups sont lues en priorité (`S.neuve`), les maps Reload gardent leurs coffres. À faire à la main : le nouveau fond de map et son calage, puis `SAIS` et `TOTAUX` dans `app.html`, `BASE_S` dans `robot/assemble.mjs`.

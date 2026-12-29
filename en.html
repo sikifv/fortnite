@@ -945,7 +945,7 @@ async function effaceC() { CPT.dit = 'Suppression…'; affiche(); try { for (let
 
 // --- ce qu'on range en ligne : un document par sujet, et un par game
 const docsC = () => { const o = {}; for (const k in E) { if (HORSC.has(k) || E[k] === undefined || !/^[\w.-]+$/.test(k)) continue; let v = E[k]; if (CARTES[k]) { v = { ...v }; delete v.plan; const d = neuf(k); delete d.plan; if (!CPT.b.d['e:' + k] && canon(v) === canon(d)) continue; } o['e:' + k] = v; } return o; };
-const rangeC = () => { if (CPT.b) lsC('cpt-b' + SUF, CPT.b); }, occupeC = () => CPT.doigt || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName) && !/range/.test(document.activeElement.type);
+const rangeC = () => { if (CPT.b) lsC('cpt-b' + SUF, CPT.b); }, occupeC = () => CPT.doigt || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName) && !/range/.test(document.activeElement.type) && !(document.activeElement.id === 'quin' && !document.activeElement.value);
 function recoitC(k, v, n) { // une ligne plus récente arrive : on la mêle à ce qui est ici
   const b = CPT.b.d[k]; if (b && b[0] >= n) return 0; let ch = 0; if (k.startsWith('e:')) { const c = k.slice(2), m = CARTES[c]; let l = E[c], s; if (m) { l = { ...l }; s = canon(l.plans[l.plan]); delete l.plan; if (!b && v) { const d = neuf(c); delete d.plan; if (canon(l) === canon(d)) l = v; } }
     if (v != null) { const f = l === undefined ? v : fusion(b?.[1] ?? undefined, l, v); if (canon(f) !== canon(l === v ? null : l)) { ch = 1; if (m) { const j = (f.plans || []).findIndex(p => canon(p) === s); E[c] = { ...neuf(c), ...f, plan: j >= 0 ? j : Math.max(0, Math.min(E[c].plan, (f.plans || []).length - 1)) }; } else E[c] = f; } } }
@@ -955,7 +955,7 @@ function recoitC(k, v, n) { // une ligne plus récente arrive : on la mêle à c
 async function docsSync() {
   let ch = 0; for (;;) { const L = await (await apiC(`/rest/v1/donnees?select=cle,v,n&n=gt.${CPT.b.c}&order=n.asc&limit=300`)).json(); while (occupeC()) await new Promise(o => setTimeout(o, 700)); for (const q of L) { ch |= recoitC(q.cle, q.v, q.n); CPT.b.c = Math.max(CPT.b.c, q.n); } if (L.length < 300) break; }
   for (let n = 0; n < 5; n++) { const D = docsC(), S = Object.entries(D).filter(([k, v]) => canon(v) !== canon(CPT.b.d[k]?.[1])).map(([c, v]) => ({ c, v, n: CPT.b.d[c]?.[0] || 0 })); if (!S.length) break; const j = JSON.parse(JSON.stringify(S)), R = await rpcC('ecrit', { p: j }); for (const q of R) if (q.ko) ch |= recoitC(q.c, q.v, q.n); else CPT.b.d[q.c] = [q.n, j.find(x => x.c === q.c).v]; }
-  if (ch) { E.vue === 'plan' || (E[E.m].plan = Math.max(E[E.m].plan, 0)); sauve(); affiche(); dessine(); } else rangeC();
+  if (ch && E.moi && !$('quin')?.value) $('qui')?.remove(); if (ch) { E.vue === 'plan' || (E[E.m].plan = Math.max(E[E.m].plan, 0)); sauve(); affiche(); dessine(); } else rangeC();
 }
 const ecritC = async (c, v) => { for (let n = 0; n < 3; n++) { const [q] = await rpcC('ecrit', { p: [{ c, v, n: CPT.b.d[c]?.[0] || 0 }] }); if (!q.ko) { CPT.b.d[c] = [q.n, structuredClone(v)]; return rangeC(); } CPT.b.d[c] = [q.n, q.v]; } };
 // --- les games : l'analyse (40 Ko) pour toutes, le film 3D (3 Mo) pour les 60 plus récentes
@@ -1182,7 +1182,7 @@ async function chercheF() {
 const LANGUES = [['fr', 'Français'], ['en', 'English']];
 function listeLg() { if ($('lgp')) return; const P = document.createElement('div'), av = document.activeElement; P.id = 'lgp'; P.innerHTML = `<div role="dialog" aria-modal="true" aria-label="Langue"><b>Langue</b>${LANGUES.map(([k, n]) => `<button ${k === LANGUE ? 'aria-current="true"' : `data-langue="${k}"`} lang="${k}">${n}</button>`).join('')}</div>`; document.body.append(P); const f = () => { P.remove(); removeEventListener('keydown', k, true); av?.focus?.(); }, k = e => { if (e.key === 'Escape') { e.stopPropagation(); f(); } }; addEventListener('keydown', k, true); P.addEventListener('click', e => { if (e.target === P || e.target.closest('[aria-current]')) f(); }); P.querySelector('button').focus({ preventScroll: true }); }
 document.addEventListener('click', e => { if (e.target.closest?.('[data-llangue]')) return listeLg(); const b = e.target.closest?.('[data-langue]'); if (b) { e.stopPropagation(); parle(b.dataset.langue); } }, true);
-const VERSION = '261229055640'; let toucheV = 0; addEventListener('pointerdown', () => { toucheV = 1; }, { once: true, capture: true });
+const VERSION = '261229060348'; let toucheV = 0; addEventListener('pointerdown', () => { toucheV = 1; }, { once: true, capture: true });
 const verT = VERSION.length === 12 ? `version of ${VERSION.slice(4, 6)}/${VERSION.slice(2, 4)}, ${VERSION.slice(6, 8)} h ${VERSION.slice(8, 10)}` : 'test version', relance = v => location.replace(location.pathname + '?' + v + location.hash); // une adresse neuve : la mémoire du navigateur ne peut pas ressortir l'ancienne page
 if (/^\?\d{12}$/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash);
 let cacheA = 0; document.addEventListener('visibilitychange', () => { if (document.hidden) cacheA = Date.now(); else if (cacheA && Date.now() - cacheA > 2e4) versionA(1); }); // on revient sur l'appli après une absence : on prend tout de suite la dernière version

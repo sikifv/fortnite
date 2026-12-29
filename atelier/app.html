@@ -1720,7 +1720,7 @@ const luesR = k => { const r = IX?.relu?.[k]; return r?.n ? ` Games de tournoi l
 function reste() { // ce qui est sûr, et sur combien de games
   const neuve = E.m === 'br' && IX?.sais > SAIS; if (neuve) return `Nouvelle saison : la map se remplit avec les premières cups.${luesR(E.m)} Le fond de map est encore celui d'avant.`;
   if (!calque()) return 'Pas encore de coffres relevés ici : ils arrivent avec les cups jouées sur cette map. Tu peux en poser à la main.'; const T = TOTAUX[E.m]; if (!T) return `Seulement ce qui a été vu en tournoi.${luesR(E.m)}`; const n = k => (DEC[E.m] || []).filter(d => d.k === k).length + objets().filter(q => q.k === k).length, c = COF[E.m].filter(c => c[2] === 0 || c[2] === 2).length;
-  const L = [[c, T.coffre, 'coffres'], [n('baril'), T.baril, 'barils'], [n('camion'), T.camion, 'slurp trucks'], [n('cuve'), T.cuve, 'slurp tanks']].filter(q => q[1] && q[0] < q[1]).map(q => `${q[0]} ${q[0] > 1 ? q[2] : q[2].replace(/s$/, '')} sur ${q[1]}`); return L.length ? `Relevés : ${L.join(', ')}. Les autres n'ont pas encore été ouverts dans les games lues.${luesR(E.m)}` : `Tout est relevé sur cette map.${luesR(E.m)}`;
+  const L = [[c, T.coffre, 'coffres'], [n('baril'), T.baril, 'barils'], [n('camion'), T.camion, 'slurp trucks'], [n('cuve'), T.cuve, 'slurp tanks']].filter(q => q[1] && q[0] < q[1]).map(q => `${q[0]} ${q[0] > 1 ? q[2] : q[2].replace(/s$/, '')} sur ${q[1]}`); return L.length ? `Relevés : ${L.join(', ')}. Les autres n'ont pas encore été ouverts dans les games lues.${luesR(E.m)}` : `${T.baril ? 'Tout est relevé sur cette map.' : 'Tous les coffres de cette map sont relevés.'}${luesR(E.m)}`;
 }
 function affichePlan() {
   panneauB(); $('pon').hidden = true;

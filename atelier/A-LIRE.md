@@ -34,6 +34,7 @@ bash essais/base.sh             # fausse base, seulement pour 260, 261 et 298 (d
 | 292 | Tournois : les autres régions arrivent sans redessiner la page |
 | 290 | Une personne extérieure : rien de la team du chef nulle part, sa team vient de ses replays, stats, profils |
 | 260, 261 | Comptes, synchronisation, rôles, porte |
+| `fluide.py` | Images par seconde et 1 % low pendant 12 changements de page, sur un ordinateur ralenti |
 | 283 | Langues, estimation War Legend |
 | 281, 282 `[graine]` | Clics au hasard, anglais et français |
 | 270, 271 | Review sans 3D, traits de tir (demandent un profil avec beaucoup de games : bloquent avec les 2 replays d'essai) |
@@ -46,5 +47,6 @@ bash essais/base.sh             # fausse base, seulement pour 260, 261 et 298 (d
 - Le navigateur d'essai doit être en `locale='fr-FR'`, sinon il part sur la page anglaise.
 - Le robot (`robot/`) tourne dans GitHub Actions. Un envoi remet le site en ligne vite, sans relire l'agenda ; pour un passage complet : `gh api -X POST repos/sikifv/fortnite/actions/workflows/robot.yml/dispatches -f ref=main`.
 - Le dépôt et ses journaux sont publics : aucune clé, aucune donnée privée, jamais la réponse de `/v1/aes`.
+- **Fluidité** : le décor (`Fond`) avance à 60 i/s même sur un écran 180 Hz et s'allège seul (`leger`) si le PC ne suit pas. Tout ce qui bouge sans fin a `will-change`. Jamais de `toLocale…` sans passer par la version gardée en haut du script.
 - **Offres** : la base (`outils/comptes/offres.sql`) compte les drops et reviews des comptes gratuits (`utilise`), l'interrupteur `site.offres` est dans la page Membres du chef. Ouvert, le robot prépare pour eux `donnees/m/` avec tout sauf l'AI Gameplan. Une limite se change dans `par_jour`. Le calcul reste fait dans le navigateur : la limite arrête une personne normale, pas un technicien ; l'AI Gameplan, lui, est vraiment fermé à clé.
 - **Nouvelle saison** : le robot la voit à la version du jeu (`S.vie.sais`). Coffres Battle Royale, heatmaps, loot et zones repartent à zéro, les premières cups sont lues en priorité (`S.neuve`), les maps Reload gardent leurs coffres. À faire à la main : le nouveau fond de map et son calage, puis `SAIS` et `TOTAUX` dans `app.html`, `BASE_S` dans `robot/assemble.mjs`.

@@ -25,6 +25,7 @@ bash essais/base.sh             # fausse base, seulement pour 260 et 261
 | Essai | Ce qu'il contrôle |
 |---|---|
 | 291 | Mes stats : scrims par session, dans leur onglet, à part des cups et des cups skin |
+| 297 | Heatmaps : finales seulement, games lues et date, nouvelle saison |
 | 296 `[perfXX locale]` | Mes stats et Finales : qui, quelle cup, équipes, trajets, spawns |
 | 295 `[perfXX locale]` | Review : tendances justes, éliminations sur la map, aucun conseil nulle part |
 | 294 | Taux de spawn : coffres Battle Royale au taux du jeu, le reste compté en tournoi |
@@ -44,3 +45,4 @@ bash essais/base.sh             # fausse base, seulement pour 260 et 261
 - Le navigateur d'essai doit être en `locale='fr-FR'`, sinon il part sur la page anglaise.
 - Le robot (`robot/`) tourne dans GitHub Actions. Un envoi remet le site en ligne vite, sans relire l'agenda ; pour un passage complet : `gh api -X POST repos/sikifv/fortnite/actions/workflows/robot.yml/dispatches -f ref=main`.
 - Le dépôt et ses journaux sont publics : aucune clé, aucune donnée privée, jamais la réponse de `/v1/aes`.
+- **Nouvelle saison** : le robot la voit à la version du jeu (`S.vie.sais`). Coffres Battle Royale, heatmaps, loot et zones repartent à zéro, les premières cups sont lues en priorité (`S.neuve`), les maps Reload gardent leurs coffres. À faire à la main : le nouveau fond de map et son calage, puis `SAIS` et `TOTAUX` dans `app.html`, `BASE_S` dans `robot/assemble.mjs`.

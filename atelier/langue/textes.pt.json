@@ -2101,5 +2101,18 @@
 "clique une game pour voir le trajet sur la map": "clique em uma partida para ver a rota no mapa",
 "Tes résultats": "Seus resultados",
 "Tes games avec ta team : cups, scrims et cups skin. Pour les autres joueurs, va dans": "Suas partidas com seu time: cups, scrims e cups de skin. Para os outros jogadores, vá em",
-"Spawn :": "Spawn:"
+"Spawn :": "Spawn:",
+"Finales de cup seulement": "Só finais de cup",
+"Pas de finale lue sur cette map": "Nenhuma final lida neste mapa",
+"finales.": "finais.",
+"La dernière :": "A última:",
+"En attendant, les games du haut du classement. La dernière cup :": "Por enquanto, as partidas do topo da classificação. A última cup:",
+"Nouvelle saison : tout est reparti à zéro.": "Nova temporada: tudo começou do zero.",
+"Nouvelle saison : la map se remplit avec les premières cups.": "Nova temporada: o mapa se preenche com as primeiras cups.",
+"Le fond de map est encore celui d'avant.": "O fundo do mapa ainda é o anterior.",
+"Seulement ce qui a été vu en tournoi.": "Só o que foi visto em torneio.",
+". Les autres n'ont pas encore été ouverts dans les games lues.": ". Os outros ainda não foram abertos nas partidas lidas.",
+"Pas encore de game de tournoi lue sur cette map.": "Nenhuma partida de torneio lida neste mapa ainda.",
+"Dès qu'une cup s'y joue, le robot lit les games et tout se remplit seul : drops, matériaux, safe zones, tags et lamas.": "Assim que rolar uma cup nele, o robô lê as partidas e tudo se preenche sozinho: drops, materiais, safe zones, tags e lhamas.",
+"Games de tournoi lues en entier :": "Partidas de torneio lidas por completo:"
 }

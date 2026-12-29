@@ -2101,5 +2101,18 @@
 "clique une game pour voir le trajet sur la map": "kliknij grę, żeby zobaczyć trasę na mapie",
 "Tes résultats": "Twoje wyniki",
 "Tes games avec ta team : cups, scrims et cups skin. Pour les autres joueurs, va dans": "Twoje gry z teamem: cupy, scrimy i skin cupy. Inni gracze są w zakładce",
-"Spawn :": "Spawn:"
+"Spawn :": "Spawn:",
+"Finales de cup seulement": "Tylko finały cupów",
+"Pas de finale lue sur cette map": "Brak odczytanego finału na tej mapie",
+"finales.": "finały.",
+"La dernière :": "Ostatni:",
+"En attendant, les games du haut du classement. La dernière cup :": "Na razie gry z czołówki rankingu. Ostatni cup:",
+"Nouvelle saison : tout est reparti à zéro.": "Nowy sezon: wszystko zaczęło się od zera.",
+"Nouvelle saison : la map se remplit avec les premières cups.": "Nowy sezon: mapa zapełnia się wraz z pierwszymi cupami.",
+"Le fond de map est encore celui d'avant.": "Tło mapy jest jeszcze poprzednie.",
+"Seulement ce qui a été vu en tournoi.": "Tylko to, co widziano na turniejach.",
+". Les autres n'ont pas encore été ouverts dans les games lues.": ". Pozostałych nie otwarto jeszcze w odczytanych grach.",
+"Pas encore de game de tournoi lue sur cette map.": "Na tej mapie nie odczytano jeszcze gry turniejowej.",
+"Dès qu'une cup s'y joue, le robot lit les games et tout se remplit seul : drops, matériaux, safe zones, tags et lamas.": "Gdy tylko zagrają na niej cup, robot przeczyta gry i wszystko wypełni się samo: dropy, materiały, safe zony, tagi i Llamy.",
+"Games de tournoi lues en entier :": "Gry turniejowe odczytane w całości:"
 }

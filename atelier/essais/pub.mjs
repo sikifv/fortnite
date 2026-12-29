@@ -1,0 +1,3 @@
+// range un faux site chiffré comme le robot
+import fs from 'fs'; const [,,dir,ep,...M]=process.argv; const {publie}=await import(new URL('../../robot/coffre.mjs', import.meta.url)); const V=globalThis.Serrure; fs.mkdirSync(dir,{recursive:true}); fs.writeFileSync(dir+'/membres.txt',M.join('\n')); fs.rmSync(dir+'/donnees',{recursive:true,force:true}); fs.cpSync('/home/claude/drop/site/donnees',dir+'/donnees',{recursive:true});
+const m=await V.chef('TESTTESTTESTTESTTESTTEST'); await publie(dir,{M:m},+ep); fs.rmSync('/tmp/s261/donnees',{recursive:true,force:true}); fs.cpSync(dir+'/_site/donnees','/tmp/s261/donnees',{recursive:true}); console.log(JSON.stringify(await Promise.all(M.map(n=>V.code(m,n)))));

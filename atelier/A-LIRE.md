@@ -1,0 +1,40 @@
+# L'atelier de siki data app
+
+Tout ce qu'il faut pour continuer l'appli depuis une nouvelle session.
+
+| Fichier | Rôle |
+|---|---|
+| `app.html` | **La source de l'appli.** On la modifie directement. `index.html` et `en.html`, à la racine, sont fabriqués : ne jamais les toucher. |
+| `langue/` | `textes.json` (français vers anglais), `mots.json`, `villes.json`, `vite.js` (traduit à l'affichage ce qui vient du robot), `batit.js` (fabrique `en.html`), `idem.js` (contrôle qu'un texte déjà anglais n'est pas retraduit). |
+| `construit.sh` | Fabrique `site/` pour les essais : `perf.html` (français) et `perfen.html` (anglais), avec `window.DBG(code)` pour regarder l'intérieur. Les textes sans traduction vont dans `/tmp/manquants.txt`. |
+| `donnees-essai.sh` | Ouvre les données d'essai chiffrées (phrase demandée). |
+| `serveur.sh` | Sert `site/` sur le port 8766. |
+| `publie.sh "message"` | Construit, contrôle, envoie. GitHub Actions met en ligne en 2 minutes environ ; vérifier `data/version.txt` sur le site. |
+| `essais/` | Contrôles Playwright, à lancer depuis `atelier/`. |
+
+## Remettre en route
+```
+pip install playwright --break-system-packages   # si besoin
+PHRASE='…' ./donnees-essai.sh && ./construit.sh
+(setsid ./serveur.sh >/dev/null 2>&1 &)
+python3 essais/profil.py        # navigateur avec des games déjà lues
+bash essais/base.sh             # fausse base, seulement pour 260 et 261
+```
+
+## Les essais
+| Essai | Ce qu'il contrôle |
+|---|---|
+| 290 | Une personne extérieure : rien de la team du chef nulle part, sa team vient de ses replays, stats, profils |
+| 260, 261 | Comptes, synchronisation, rôles, porte |
+| 283 | Langues, estimation War Legend |
+| 281, 282 `[graine]` | Clics au hasard, anglais et français |
+| 270, 271 | Review sans 3D, traits de tir (demandent un profil avec beaucoup de games : bloquent avec les 2 replays d'essai) |
+| 280, 284, 285 | Pages en anglais, porte, nouveau visiteur |
+
+## Pièges connus
+- Les dates ne se traduisent pas à la fabrication (l'appli les relit) : seulement à l'affichage.
+- Un mot peut exister dans les deux langues (« Or ») : lancer `idem.js` après chaque ajout dans `vite.js`.
+- `TEAMN()` donne la team de la personne : celle du chef si `nousE()`, sinon celle lue dans ses replays (`saTeam()`).
+- Le navigateur d'essai doit être en `locale='fr-FR'`, sinon il part sur la page anglaise.
+- Le robot (`robot/`) tourne dans GitHub Actions. Un envoi remet le site en ligne vite, sans relire l'agenda ; pour un passage complet : `gh api -X POST repos/sikifv/fortnite/actions/workflows/robot.yml/dispatches -f ref=main`.
+- Le dépôt et ses journaux sont publics : aucune clé, aucune donnée privée, jamais la réponse de `/v1/aes`.

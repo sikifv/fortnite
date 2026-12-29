@@ -5,16 +5,16 @@ KO=[]
 def ok(n,c,x=''): print(('ok  ' if c else 'KO  ')+n,x if not c else '',flush=True); (None if c else KO.append(n))
 shutil.rmtree('/tmp/s283',ignore_errors=True); os.makedirs('/tmp/s283/fortnite')
 for f in os.listdir('site'):
-    if f not in('index.html','en.html','perf.html','perfen.html','perfc.html'): os.symlink(os.path.abspath('site/'+f),'/tmp/s283/fortnite/'+f)
-shutil.copy('site/perf.html','/tmp/s283/fortnite/index.html'); shutil.copy('site/perfen.html','/tmp/s283/fortnite/en.html')
+    if f not in('index.html','en.html','perf.html','perfen.html','perfc.html','perfes.html','perfpt.html','perfde.html','perfpl.html'): os.symlink(os.path.abspath('site/'+f),'/tmp/s283/fortnite/'+f)
+shutil.copy('site/perf.html','/tmp/s283/fortnite/index.html'); [shutil.copy(f'site/perf{l}.html',f'/tmp/s283/fortnite/{l}.html') for l in('en','es','pt','de','pl')]
 class H(http.server.SimpleHTTPRequestHandler):
     def log_message(s,*a): pass
 threading.Thread(target=http.server.ThreadingHTTPServer(('',8795),functools.partial(H,directory='/tmp/s283')).serve_forever,daemon=True).start(); B='http://localhost:8795/fortnite/'
 with sync_playwright() as p:
     b=p.chromium.launch()
-    for loc,fin in(('fr-FR',''),('en-US','en.html'),('de-DE','en.html')):
+    for loc,fin in(('fr-FR',''),('en-US','en.html'),('de-DE','de.html'),('pt-PT','pt.html'),('es-MX','es.html'),('pl-PL','pl.html'),('it-IT','en.html')):
         c=b.new_context(locale=loc,viewport={'width':1500,'height':900}); c.add_init_script("document.addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');s.textContent='#qui{display:none!important}';document.head.append(s)})"); g=c.new_page(); er=[]; g.on('pageerror',lambda e:er.append(str(e)[:300])); g.goto(B+'?code=abc#x'); g.wait_for_timeout(2500); ok(f'premier passage {loc}',g.url.split('?')[0].split('#')[0]==B+fin,g.url)
-        g.goto(B); g.wait_for_timeout(2000); g.locator('#b-langue').click(); g.wait_for_timeout(300); g.locator('#lgp [data-langue]').click(); g.wait_for_timeout(2500); aut='en.html' if not fin else ''; ok(f'bascule {loc}',g.url.split('?')[0]==B+aut,g.url); ok('langue de la page',g.evaluate('document.documentElement.lang')==('en' if aut else 'fr')); g.goto(B); g.wait_for_timeout(2000); ok('choix gardé',g.url.split('?')[0]==B+aut,g.url); ok('lien à envoyer sans en.html',g.evaluate("DBG('lienA()')")==B); ok('sans erreur',not er,er); c.close()
+        g.goto(B); g.wait_for_timeout(2000); g.locator('#b-langue').click(); g.wait_for_timeout(300); ok('six langues',g.locator('#lgp button').count()==6); cible='es' if fin!='es.html' else 'fr'; g.locator(f'#lgp [data-langue={cible}]').click(); g.wait_for_timeout(2500); aut='es.html' if cible=='es' else ''; ok(f'bascule {loc}',g.url.split('?')[0]==B+aut,g.url); ok('langue de la page',g.evaluate('document.documentElement.lang')==('es-ES' if aut else 'fr')); g.goto(B); g.wait_for_timeout(2000); ok('choix gardé',g.url.split('?')[0]==B+aut,g.url); ok('lien à envoyer sans la langue',g.evaluate("DBG('lienA()')")==B); ok('sans erreur',not er,er); c.close()
     for loc in('fr-FR','en-US'):
       for tel in(0,1):
         c=b.new_context(locale=loc,**(dict(viewport={'width':414,'height':860},is_mobile=True,has_touch=True) if tel else dict(viewport={'width':1500,'height':900}))); c.add_init_script("document.addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');s.textContent='#qui{display:none!important}';document.head.append(s)})"); g=c.new_page(); g.goto(B); g.wait_for_timeout(2500); D=lambda x:g.evaluate('x=>DBG(x)',x)

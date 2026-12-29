@@ -8,4 +8,4 @@ python3 - <<'P'
 s=open('app.html').read();a="const petitI = ()";assert s.count(a)==1
 open('site/perf.html','w').write(s.replace(a,"window.DBG = x => eval(x);\n"+a)) # DBG : seulement pour les essais, jamais publié
 P
-python3 synt.py && node langue/batit.js site/perf.html site/perfen.html /tmp/manquants.txt && node langue/idem.js
+python3 synt.py && node langue/batit.js site/perf.html site/perfen.html /tmp/manquants.txt && node langue/idem.js && for l in es pt de pl; do node langue/batit.js site/perf.html site/perf$l.html /tmp/manquants-$l.txt $l && node langue/idem.js $l | tail -1; done

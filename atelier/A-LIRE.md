@@ -4,8 +4,8 @@ Tout ce qu'il faut pour continuer l'appli depuis une nouvelle session.
 
 | Fichier | Rôle |
 |---|---|
-| `app.html` | **La source de l'appli.** On la modifie directement. `index.html` et `en.html`, à la racine, sont fabriqués : ne jamais les toucher. |
-| `langue/` | `textes.json` (français vers anglais), `mots.json`, `villes.json`, `vite.js` (traduit à l'affichage ce qui vient du robot), `batit.js` (fabrique `en.html`), `idem.js` (contrôle qu'un texte déjà anglais n'est pas retraduit). |
+| `app.html` | **La source de l'appli.** On la modifie directement. `index.html` et les pages de langue (`en`, `es`, `pt`, `de`, `pl`), à la racine, sont fabriquées : ne jamais les toucher. |
+| `langue/` | Six langues. Anglais : `textes.json`, `mots.json`, `villes.json`, `vite.js`. Espagnol, portugais du Brésil, allemand, polonais : `textes.XX.json`, `mots.XX.json` (`mots` = texte entier, `petits` = mot dans une phrase), `regles.js` (dates, pluriels), `vite-x.js`. `batit.js` fabrique chaque page, `idem.js XX` contrôle qu'un texte traduit n'est pas retraduit. Un nouveau texte français se traduit dans les cinq fichiers : les oublis sont dans `/tmp/manquants.txt` et `/tmp/manquants-XX.txt`. |
 | `construit.sh` | Fabrique `site/` pour les essais : `perf.html` (français) et `perfen.html` (anglais), avec `window.DBG(code)` pour regarder l'intérieur. Les textes sans traduction vont dans `/tmp/manquants.txt`. |
 | `donnees-essai.sh` | Ouvre les données d'essai chiffrées (phrase demandée). |
 | `serveur.sh` | Sert `site/` sur le port 8766. |
@@ -25,6 +25,7 @@ bash essais/base.sh             # fausse base, seulement pour 260 et 261
 | Essai | Ce qu'il contrôle |
 |---|---|
 | 291 | Mes stats : scrims par session, dans leur onglet, à part des cups et des cups skin |
+| 293 `[es,pt,de,pl]` | Toutes les langues sur toutes les pages : erreurs, débordements, mots français oubliés |
 | 292 | Tournois : les autres régions arrivent sans redessiner la page |
 | 290 | Une personne extérieure : rien de la team du chef nulle part, sa team vient de ses replays, stats, profils |
 | 260, 261 | Comptes, synchronisation, rôles, porte |

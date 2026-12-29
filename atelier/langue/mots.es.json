@@ -232,7 +232,11 @@
 "Europe": "Europa",
 "Game data": "Datos del juego",
 "Teams": "Equipos",
-"Team": "Equipo"
+"Team": "Equipo",
+"Tendances": "Tendencias",
+"Tendance": "Tendencia",
+"games": "partidas",
+"game": "partida"
 },
 "petits": {
 "coffre": "cofre",
@@ -295,6 +299,9 @@
 "points": "puntos",
 "dates": "fechas",
 "Europe": "Europa",
-"jugadors": "jugadores"
+"jugadors": "jugadores",
+"viennent": "vienen",
+"vient": "viene",
+"teams": "equipos"
 }
 }

@@ -232,7 +232,11 @@
 "Europe": "Europa",
 "Game data": "Dane z gry",
 "Teams": "Teamy",
-"Team": "Team"
+"Team": "Team",
+"Tendances": "Trendy",
+"Tendance": "Trend",
+"games": "gier",
+"game": "gra"
 },
 "petits": {
 "coffre": "skrzynka",
@@ -299,6 +303,9 @@
 "odczytanas": "odczytane",
 "graczs": "graczy",
 "otwartes": "otwarte",
-"przejrzanas": "przejrzane"
+"przejrzanas": "przejrzane",
+"viennent": "pochodzi",
+"vient": "pochodzi",
+"teams": "teamów"
 }
 }

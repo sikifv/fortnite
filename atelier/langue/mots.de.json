@@ -234,7 +234,11 @@
 "Teams": "Teams",
 "Team": "Team",
 "Tags": "Tage",
-"Spielers": "Spieler"
+"Spielers": "Spieler",
+"Tendances": "Trends",
+"Tendance": "Trend",
+"games": "Games",
+"game": "Game"
 },
 "petits": {
 "coffre": "Truhe",
@@ -299,6 +303,9 @@
 "Europe": "Europa",
 "gelesens": "gelesen",
 "geöffnets": "geöffnet",
-"gereviewts": "gereviewt"
+"gereviewts": "gereviewt",
+"viennent": "kommen",
+"vient": "kommt",
+"teams": "Teams"
 }
 }

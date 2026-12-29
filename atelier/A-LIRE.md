@@ -24,6 +24,7 @@ bash essais/base.sh             # fausse base, seulement pour 260 et 261
 ## Les essais
 | Essai | Ce qu'il contrôle |
 |---|---|
+| 291 | Mes stats : scrims par session, dans leur onglet, à part des cups et des cups skin |
 | 290 | Une personne extérieure : rien de la team du chef nulle part, sa team vient de ses replays, stats, profils |
 | 260, 261 | Comptes, synchronisation, rôles, porte |
 | 283 | Langues, estimation War Legend |

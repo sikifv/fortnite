@@ -25,6 +25,7 @@ bash essais/base.sh             # fausse base, seulement pour 260 et 261
 | Essai | Ce qu'il contrôle |
 |---|---|
 | 291 | Mes stats : scrims par session, dans leur onglet, à part des cups et des cups skin |
+| 296 `[perfXX locale]` | Mes stats et Finales : qui, quelle cup, équipes, trajets, spawns |
 | 295 `[perfXX locale]` | Review : tendances justes, éliminations sur la map, aucun conseil nulle part |
 | 294 | Taux de spawn : coffres Battle Royale au taux du jeu, le reste compté en tournoi |
 | 293 `[es,pt,de,pl]` | Toutes les langues sur toutes les pages : erreurs, débordements, mots français oubliés |

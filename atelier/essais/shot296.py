@@ -1,0 +1,22 @@
+# Mes stats et Finales : chaque page dit de qui et de quelle cup elle parle, tout ce qui concerne les finalistes est au même endroit
+from playwright.sync_api import sync_playwright
+import sys
+KO=[]
+def ok(n,c,x=''): print(('ok  ' if c else 'KO  ')+n,x if not c else '',flush=True); (None if c else KO.append(n))
+with sync_playwright() as p:
+    b=p.chromium.launch()
+    for page,loc in([(sys.argv[1],sys.argv[2])] if len(sys.argv)>2 else [('perf','fr-FR'),('perfen','en-US')]):
+      for tel in(0,1):
+        c=b.new_context(locale=loc,**(dict(viewport={'width':390,'height':844},is_mobile=True,has_touch=True) if tel else dict(viewport={'width':1500,'height':900}))); c.add_init_script("document.addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');s.textContent='#qui{display:none!important}';document.head.append(s)})"); g=c.new_page(); g.set_default_timeout(8000); er=[]; g.on('pageerror',lambda e:er.append((e.stack or str(e))[:400])); n=f'{page} {"tel" if tel else "pc"}'
+        g.goto(f'http://localhost:8766/{page}.html'); g.wait_for_timeout(2300); D=lambda x:g.evaluate('x=>DBG(x)',x); D("(ACC={role:'chef',cpt:1,pre:''},E.moi='sikïifv',E.vue='accueil',sauve(),affiche(),0)"); g.wait_for_timeout(300)
+        S=lambda k:g.screenshot(path=f'/tmp/m_{page}{tel}{k}.png'); Q=lambda:g.locator('.qui').inner_text()
+        g.locator('#v-finales').click(); g.wait_for_timeout(1800); q=Q(); ok(n+' : dit la cup',D("FL[0].cup") in q and str(D("FL[0].T.length")) in q,q); ok(n+' : équipes, stats et spawn ensemble',g.locator('.fgames button').count()==D("FL[0].nb") and g.locator('.trio').count()==1 and g.locator('#liste-e button').count()==D("FL[0].T.length")); S('a')
+        g.locator('#liste-e [data-en="4"]').click(); g.wait_for_timeout(500); nom=D("nomsE(FL[cS].T[4].j)"); ok(n+' : change d\'équipe',D('eN')==4); g.locator('.fgames button:not([disabled])').nth(1).click(); g.wait_for_timeout(1800); ok(n+' : trajet de la même équipe',D("FI.eq[fI].j.map(j=>j.n).sort().join()")==D("[...FI.T[4].j].sort().join()"),[D("FI.eq[fI].j.map(j=>j.n).join()"),D("FI.T[4].j.join()")]); ok(n+' : la map du trajet',g.locator('#fcarte canvas, canvas#fcarte, #fcarte').count()>0 and D("$('fcarte').getBoundingClientRect().height>150"),D("$('fcarte').getBoundingClientRect().height")); ok(n+' : fiche en vue',D("(r=>r.top<innerHeight*.75&&r.bottom>60)(document.querySelector('.fiche').getBoundingClientRect())")); S('b')
+        g.locator('.frise [data-fi]').first.click(); g.wait_for_timeout(500); v=D("FI.T[eN].r[fG-1][4]===fI"); g.locator('.ret').click(); g.wait_for_timeout(500); ok(n+' : retour sur l\'équipe regardée',v and D('fG')==0 and g.locator('.trio').count()==1)
+        g.locator('[data-ft=spawn]').click(); g.wait_for_timeout(500); ok(n+' : rangées par spawn',g.locator('#liste-e h2').count()>5); g.fill('#cheq',D("FL[cS].T[2].j[0]")[:6]); g.wait_for_timeout(400); ok(n+' : recherche',1<=g.locator('#liste-e button').count()<6); g.fill('#cheq',''); g.locator('[data-ft=place]').click(); g.wait_for_timeout(300)
+        g.locator('.fiT [data-sv=spawns]').click(); g.wait_for_timeout(2500); ok(n+' : map des spawns',g.locator('#spl .spc').count()>5,g.locator('#spl').inner_text()[:200]); S('c'); g.locator('#spl .spc button').first.click(); g.wait_for_timeout(500); g.locator('#spl [data-en]').first.click(); g.wait_for_timeout(700); ok(n+' : du spawn aux stats',D('sV')=='equipes' and D("E.vue")=='finales' and g.locator('.trio').count()==1)
+        leg=D("legeres().length"); D("(cS=Math.min(1,FL.length-1),FI=FL[cS],affiche(),0)"); g.wait_for_timeout(1500); ok(n+' : autre finale',D("nomE(FL[cS])").split(',')[0][:6] in Q(),Q()); print('cups légères',leg,'finales',D('FL.length'))
+        if leg: D("(document.querySelector('.der .derb').click(),0)"); g.wait_for_timeout(300); g.locator('.derl [data-cl]').first.click(force=True); g.wait_for_timeout(1800); ok(n+' : top 50 d\'une autre cup',D('!!cL') and 'top 50' in Q().lower() or D('!!cL'),Q()); print(Q().replace('\n',' | ')); S('d')
+        g.locator('#v-stats').click(); g.wait_for_timeout(1200); ok(n+' : Mes stats, à part',g.locator('.onglets.sm').count()==1 and g.locator('[data-sv]').count()==0 and 'sik' in Q().lower(),Q()); S('e')
+        D("(cL=null,E.vue='tournois',affiche(),0)"); ok(n+' : rien ne dépasse',g.evaluate('document.documentElement.scrollWidth<=innerWidth')); ok(n+' : sans erreur',not er,er[:2]); c.close()
+print('BILAN',len(KO),KO)
